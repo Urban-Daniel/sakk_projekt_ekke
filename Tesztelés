@@ -56,8 +56,20 @@ FT-10	Huszár kiütés	A huszár csak L lépésben üti ki az ellenfél bábúj�
 FT-11	Királynő kiütés	A királynő átlósan, függőlegesen és vízszintesen üti ki az ellenfél bábúját	A sakk szabályai szerint támadja az ellenfél bábúját	Sikeres
 FT-12	Király kiütés	A király átlósan, függőlegesen és vízszintesen csak 1 mezőt lépve üti ki az ellenfél bábúját	A sakk szabályai szerint támadja az ellenfél bábúját	Sikeres
 
-3.Összegzés
+3.Backoffice és adatkezelési tesztelés
+
+	
+ID	Előfeltétel	Művelet	Elvárt eredmény	Státusz
+AT-01	Új felhasználó regisztrálására alkalmas környezet	Felhasználó regisztrálása	Az adatok helyesen mentésre kerülnek	Sikeres
+AT-02	felhasználó bejelentkezésre alkalmas környezet	Felhasználó bejelentkezése 	A felhasználó bejelentkezik	Sikeres
+AT-03	felhasználó bejelentkezésre alkalmas környezet	Felhasználó bejelentkezése hibás jelszóval	A felhasználó nem tud bejelentkezik	Sikeres
+AT-04	felhasználó bejelentkezésre alkalmas környezet	Felhasználó bejelentkezése hibás felhasználónévvel	A felhasználó nem tud bejelentkezik	Sikeres
+
+4.Összegzés
 
 	
 Tesztcsoport	Tervezett	Sikeres	Sikertelen	Nem futtatható
+Backend és adatkezelési tesztek	4	4	0	0
 Funkcionális tesztek	12	12	0	0
+Összesen	16	16	0	0
+
