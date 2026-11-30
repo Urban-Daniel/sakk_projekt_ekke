@@ -1,0 +1,57 @@
+SAKKALKALMAZÁS
+Tesztelési jegyzőkönyv
+Automatizált és manuális tesztterv, végrehajtási eredmények
+
+Projekt	Sakk alkalmazás
+Dokumentumverzió	1.0
+Készítési dátuma	2026. november 9.
+Felhasználás	AFP projekt dokumentáció
+
+
+1.1 A dokumentum célja
+	
+A Sakk alkalmazás működésének, felépítésének és ellenőrizhető követelményeinek részletes, beadásra kész leírása.
+
+A tesztelés során az alábbi funkciókat vizsgáljuk:
+•	Felhasználói regisztráció és bejelentkezés.
+•	Sakkjátszma indítása.
+•	Bábuk szabályos mozgatása.
+•	Szabálytalan lépések tiltása.
+•	Kétjátékos mód működése.
+•	Sakk, sakk-matt és patt felismerése.
+
+1.2.Tesztelési környezet
+
+	
+Elem	Érték
+Operációs környezet	Windows
+Böngésző	Chrome
+Csomagkezelő	npm
+Unit teszt	Vitest
+Dátum	2026.11.09
+
+1.3.Tesztelési státusz
+
+	
+Státusz	Jelentés
+Sikeres	A tesztet lefuttattuk, az elvárt eredményt kaptuk.
+Sikertelen	A tesztet lefuttattuk, az eredmény eltért az elvárttól (hibajegy készül a Bugriportban).
+
+
+ 2.Funkcionális tesztek
+
+	
+ID	Vizsgálat	Elvárt 	Tényleges	Státusz
+FT-01	Gyalogos szabályos lépései	A gyalogos a játék elején léphet 1-et vagy 2-őt de utána csak egyesével léphet előre (csak szabad mezőnkön keresztül)	A sakk szabályai szerint léphet	Sikeres
+FT-02	Futó szabályos lépései	A futó csak átlósan bármennyit léphet
+(csak szabad mezőnkön keresztül)	A sakk szabályai szerint léphet	Sikeres
+FT-03	Bástya szabályos lépései	A bástya vízszintesen és függőlegesen bármennyit léphet (csak szabad mezőnkön keresztül)	A sakk szabályai szerint léphet	Sikeres
+FT-04	Huszár szabályos lépései	A huszár L alakban léphet (csak szabad mezőre)	A sakk szabályai szerint léphet	Sikeres
+FT-05	Királynő szabályos lépései	A királynő átlósan, függőlegesen és vízszintesen bármennyit léphet (csak szabad mezőnkön keresztül)	A sakk szabályai szerint léphet	Sikeres
+FT-06	Király szabályos lépései	A király átlósan, függőlegesen és vízszintesen csak egy mezőt léphet (csak szabad mezőre)	A sakk szabályai szerint léphet	Sikeres
+
+3.Összegzés
+
+	
+Tesztcsoport	Tervezett	Sikeres	Sikertelen	Nem futtatható
+Funkcionális tesztek	6	6	0	0
