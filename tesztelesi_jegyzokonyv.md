@@ -168,3 +168,60 @@ Az AT-11 és AT-12 tesztfájlok megírva a csomagban találhatók, a `pytest`, i
 | TC-E-13 | Keskeny képernyő | Nézd az oldalt $820\text{ px}$ alatti szélességen. | A tábla és az oldalpanel egymás alá kerül, vízszintes görgetés nincs. | Megfelelt | sikeres |
 | TC-E-14 | Edzői magyarázat | LLM-kulccsal nyiss meg egy elemzést. | A legrosszabb (legfeljebb 5) hibánál megjelenik az „Edzői magyarázat”. | Megfelelt | sikeres |
 | TC-E-15 | Részletes táblázat | Nyisd ki a „Részletes táblázat” részt. | Magyar lépésnevek, minősítések, értékelések (matt szövegesen) szerepelnek. | Megfelelt | sikeres |
+
+### 4.4 Az utolsó lépés kiemelése (FR-22)
+**Követelmény:** FR-22
+
+| Azon. | Teszteset | Lépések | Elvárt eredmény | Állapot | Eredmény / megjegyzés |
+| --- | --- | --- | --- | --- | --- |
+| TC-L-01 | Kiemelés játék közben | Lépj, majd várd meg az ellenfél lépését. | Mindkét lépésnél a kiinduló és a célmező az alap mezőszínnél sötétebb árnyalatot kap. | Megfelelt | sikeres |
+| TC-L-02 | Kiemelés visszalépéskor | Léptess vissza a partitörténetben. | A kiemelés az éppen nézett lépés mezőire vált. | Megfelelt | sikeres |
+| TC-L-03 | Kiemelés az elemzésben | Lépkedj az elemzésben. | Ugyanaz a viselkedés; hibás lépésnél a kiemelés a minősítés színét veszi fel. | Megfelelt | sikeres |
+| TC-L-04 | Világos és sötét téma | Váltsd az operációs rendszer témáját. | A kiemelés világos és sötét mezőn is jól elkülönül, a bábuk jól láthatók maradnak. | Megfelelt | sikeres |
+| TC-L-05 | Kiinduló állás | Lépj a 0. állásra. | Nincs kiemelt mező. | Megfelelt | sikeres |
+
+### 4.5 Lehetséges lépések jelzése (FR-23)
+**Követelmény:** FR-23
+
+| Azon. | Teszteset | Lépések | Elvárt eredmény | Állapot | Eredmény / megjegyzés |
+| --- | --- | --- | --- | --- | --- |
+| TC-P-01 | Pöttyök kijelöléskor | A saját lépésednél kattints egy saját bábura. | A bábu szabályos célmezőin szürke pöttyök látszanak, a kijelölt mező szürkés. | Megfelelt | sikeres |
+| TC-P-02 | Ütés jelzése | Jelölj ki egy bábut, amely ütni tud. | Az ellenfél bábuján szürke gyűrű látszik. | Megfelelt | sikeres |
+| TC-P-03 | Csak szabályos mezők | Jelölj ki kötött bábut, illetve lépj sakk alatt. | Csak azok a mezők kapnak pöttyöt, ahová a szabályok szerint léphetsz. | Megfelelt | sikeres |
+| TC-P-04 | Ellenfél lépésénél | Kattints saját bábura, amikor az ellenfél van soron. | Nincs pötty, és a bábu nem mozdítható. | Megfelelt | sikeres |
+| TC-P-05 | Korábbi állás nézetekor | Léptess vissza, majd kattints egy bábura. | Nincs pötty, lépni nem lehet. | Megfelelt | sikeres |
+| TC-P-06 | Lépés pöttyre kattintással és húzással | Lépj mindkét módon. | A lépés végrehajtódik, a pöttyök eltűnnek. | Megfelelt | sikeres |
+| TC-P-07 | Pötty az utolsó lépés mezőjén | Jelölj ki bábut úgy, hogy egy célmezője az utolsó lépés mezője. | A pötty és az utolsó lépés sötétebb árnyalata egyszerre látszik. | Megfelelt | sikeres |
+| TC-P-08 | Különleges lépések | Jelölj ki királyt sánc előtt, illetve gyalogot en passant helyzetben. | A sánc és az en passant célmezője is pöttyöt kap. | Megfelelt | sikeres |
+
+### 4.6 Lépések közötti navigáció játék közben (FR-24)
+**Követelmény:** FR-24
+
+| Azon. | Teszteset | Lépések | Elvárt eredmény | Állapot | Eredmény / megjegyzés |
+| --- | --- | --- | --- | --- | --- |
+| TC-V-01 | Léptetés gombokkal | Játék közben használd a tábla alatti `«` `‹` `›` `»` gombokat. | A tábla a megfelelő korábbi állást mutatja; az elején és a végén a megfelelő gombok le vannak tiltva. | Megfelelt | sikeres |
+| TC-V-02 | Léptetés billentyűkkel | Használd a `←`, `→`, `Home`, `End` billentyűket. | Ugyanaz, mint a gomboknál. | Megfelelt | sikeres |
+| TC-V-03 | Csak olvasható korábbi állás | Lépj vissza, és próbálj lépni. | A bábuk nem mozdíthatók; a figyelmeztető sáv jelzi, hogy korábbi állást nézel. | Megfelelt | sikeres |
+| TC-V-04 | Visszatérés az élő álláshoz | Nyomd meg a „Vissza az aktuális álláshoz” gombot, illetve lépj a végére. | A tábla az élő állást mutatja, a lépés újra lehetséges a soron levő félnek. | Megfelelt | sikeres |
+| TC-V-05 | Ellenfél lép nézés közben | Nézz korábbi állást, miközben az ellenfél lép. | A tábla a nézett állásnál marad; a sáv lépésszáma nő; visszatéréskor az új állás látszik. | Megfelelt | sikeres |
+| TC-V-06 | Kattintás a lépéslistában | Kattints egy lépésre a listában. | A tábla az adott lépés utáni állásra ugrik; az aktív lépés kiemelt, a lista követi. | Megfelelt | sikeres |
+| TC-V-07 | Utolsó lépésre kattintás | Kattints a lista utolsó lépésére. | Visszatérsz az élő nézetbe. | Megfelelt | sikeres |
+| TC-V-08 | Óra működése nézés közben | Nézz korábbi állást időkontrollos játszmában. | Az óra tovább jár, az időtúllépés a szokásos módon lezárja a játszmát. | Megfelelt | sikeres |
+| TC-V-09 | Átváltozási párbeszéd | Nyiss átváltozási párbeszédet, majd léptess. | A párbeszéd bezárul, lépés nem történik. | Megfelelt | sikeres |
+| TC-V-10 | Befejezett játszma | Léptess egy véget ért játszmában. | A léptetés itt is működik, az élő nézet a végállás. | Megfelelt | sikeres |
+
+### 4.7 Regresszió (meglévő funkciók)
+**Követelmény:** FR-01…FR-19
+
+| Azon. | Teszteset | Lépések | Elvárt eredmény | Állapot | Eredmény / megjegyzés |
+| --- | --- | --- | --- | --- | --- |
+| TC-R-01 | Regisztráció, belépés, kilépés | Regisztrálj, lépj be, majd ki. | A folyamat hiba nélkül működik; kilépés után a védett oldalak nem érhetők el. | Megfelelt | sikeres |
+| TC-R-02 | Bot elleni játszma végigjátszása | Játssz végig egy játszmát matt eredményig. | A játszma lezárul, az eredmény és a statisztika frissül, pontszámos szintnél az Elo is. | Megfelelt | sikeres |
+| TC-R-03 | Ember–ember játszma | Két böngészőből játssz órával, kérj döntetlent, majd adj fel. | Az óra, a döntetlenkérés és a feladás mindkét oldalon helyesen jelenik meg. | Megfelelt | sikeres |
+| TC-R-04 | Újracsatlakozás | Zárd be a lapot lépés közben, és 45 másodpercen belül nyisd újra. | A játszma folytatódik; a türelmi idő lejárta után az eredmény rögzül. | Megfelelt | sikeres |
+| TC-R-05 | Barátok és meghívó | Küldj barátkérést, fogadd el, hívd játszmára. | A meghívó 60 másodpercig érvényes; elfogadás után a játszma elindul. | Megfelelt | sikeres |
+| TC-R-06 | Ranglista | Nyisd meg a ranglistát. | Csak a legalább 10 pontszámos játszmát játszott játékosok szerepelnek, Elo szerint rendezve. | Megfelelt | sikeres |
+| TC-R-07 | Rövid játszma | Fejezz be 4 fél-lépésnél rövidebb játszmát. | Nem készül elemzés. | Megfelelt | sikeres |
+| TC-R-08 | Profil és játszmák listája | Nyisd meg a profilod. | A játszmák listája megjelenik, a befejezettekhez az elemzés linkje is. | Megfelelt | sikeres |
+
+---
