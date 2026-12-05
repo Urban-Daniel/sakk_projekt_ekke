@@ -188,3 +188,68 @@ Ezek nem az új fejlesztések hibái; a projekt README-je „Ismert korlátok”
 | Kiváltó ok | Az alapstílus nem lett felülírva. |
 | Javítás | `styles.css`: `move-dest`, `oc.move-dest`, `selected` felülírása szürke színekkel; a szabályos lépések számítása a `legalDests()` függvényben (`chessutil.ts`). |
 | Igazolás | TC-P-01 … TC-P-08 |
+
+
+### BUG-006 · Az elemzés oldalon nincs sakktábla: a hiba helye nem látható
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Közepes |
+| Terület | Frontend / Elemzés |
+| Állapot | Javítva |
+| Felfedezés módja | Követelmény-összevetés |
+| Leírás | Az elemzés csak táblázatot és szöveges hibakártyákat mutatott; nem lehetett végiglépkedni a játszmán, és nem látszott, hová kellett volna lépni. |
+| Reprodukálás | 1. Nyiss meg egy elkészült elemzést. |
+| Elvárt viselkedés | Léptethető tábla; színek és nyilak jelölik a hibát és a jobb lépést. |
+| Tényleges viselkedés | Csak szöveges táblázat. |
+| Kiváltó ok | Hiányzó funkció. |
+| Javítás | Új `pages/Analysis.tsx` (Chessground, `setAutoShapes`, léptető gombok, billentyűk, lépéslista, „jobb lépés” nézet). |
+| Igazolás | TC-E-01 … TC-E-15 |
+
+### BUG-007 · LLM nélküli tartalék magyarázat nem mondja meg, miért jobb a másik lépés
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Közepes |
+| Terület | Backend / Elemzés |
+| Állapot | Javítva |
+| Felfedezés módja | Kód-átvizsgálás |
+| Leírás | API-kulcs hiányában (vagy védőkorlát-elutasításkor) a magyarázat általános szöveg volt; a konkrét ok (matt, ütés, anyagvesztés) nem szerepelt. |
+| Reprodukálás | 1. Üres `ANTHROPIC_API_KEY` mellett nyiss elemzést. |
+| Elvárt viselkedés | Konkrét, adatokból képzett indoklás. |
+| Tényleges viselkedés | Általános tipp, a jobb lépés oka nélkül. |
+| Kiváltó ok | A tartalék szöveg nem használta a Stockfish főváltozatát. |
+| Javítás | Új `services/explain.py`: tények a főváltozatból (mattok, ütések, anyagmérleg) és determinisztikus magyar szöveg (`why` mező), minden hibás lépéshez. |
+| Igazolás | TC-E-06, TC-E-07, TC-N-07, AT-11 |
+
+### BUG-008 · A SAN-szövegcsere regexe lookbehindet használ: régi Safarin az oldal nem töltődik be
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Közepes |
+| Terület | Frontend / Kompatibilitás |
+| Állapot | Javítva |
+| Felfedezés módja | Önellenőrzés a dokumentálás során |
+| Leírás | A `lib.ts` első változata `(?<!\w)` lookbehind kifejezést tartalmazott. A Safari 16.4 előtti verziói ezt nem ismerik; a regex-literál szintaktikai hibát okoz a modul betöltésekor, így az egész alkalmazás nem indul el. |
+| Reprodukálás | 1. Nyisd meg az alkalmazást Safari 16.3 vagy régebbi verzióban. |
+| Elvárt viselkedés | Az alkalmazás betölt. |
+| Tényleges viselkedés | Betöltési hiba (szintaktikai hiba a regex-literálnál). Régi böngészőben nem reprodukáltuk; a hibát a nyelvi támogatás alapján azonosítottuk. |
+| Kiváltó ok | Lookbehind használata egy kliensoldali regexben. |
+| Javítás | A minta előtte álló nem-szó karaktert fog meg (`(^|\W)`), és a cserefüggvény visszaírja. A backend Python-regexe nem érintett. |
+| Igazolás | AT-02 (12/12), AT-04 |
+
+### BUG-009 · Használaton kívüli CSS-szabály (`.moves`)
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Alacsony |
+| Terület | Frontend / Stílus |
+| Állapot | Javítva |
+| Felfedezés módja | Kód-átvizsgálás |
+| Leírás | Az új lépéslista a régi kétoszlopos `.moves` szabályt feleslegessé tette. |
+| Reprodukálás | – |
+| Elvárt viselkedés | Nincs halott stíluskód. |
+| Tényleges viselkedés | A szabály benne maradt a `styles.css`-ben. |
+| Kiváltó ok | A lista átalakítása után nem takarítottuk ki. |
+| Javítás | A szabály törölve. |
+| Igazolás | Kódáttekintés |
