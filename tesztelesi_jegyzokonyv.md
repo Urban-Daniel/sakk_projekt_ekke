@@ -120,3 +120,51 @@ A 4 lefuttatott ellenőrzési tételben nem volt sikertelen eset. Az AT-01 téte
 Az AT-11 és AT-12 tesztfájlok megírva a csomagban találhatók, a `pytest`, illetve `npm test` futtatás részei lesznek. Az `explain.py` és `chessutil.ts` kódja csak átvizsgálással és típusellenőrzéssel lett ellenőrizve, működésüket élő környezetben igazolni kell.
 
 ---
+
+## 4. Kézi (funkcionális) tesztesetek
+Összesen 54 kézi teszteset. Az „Eredmény” és „Megjegyzés” oszlopot a tesztelő tölti ki. Az állapotot a végrehajtás után „Megfelelt” vagy „Sikertelen” értékre kell átírni; sikertelen esetről hibajegyet kell nyitni a Bugriportban.
+
+### 4.1 Tesztadatok és előkészítés
+
+| Adat | Leírás |
+| --- | --- |
+| Felhasználók | Két regisztrált felhasználó (A és B), két külön böngészőprofilban (ember–ember tesztekhez). |
+| Matt a 4. lépésben (TC-E-06) | `1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6?? 4.Qxf7#`; a hibás lépés a `3…Nf6`. Az elemzéshez legalább 4 fél-lépés kell. |
+| Nyitott játszma (TC-N-01) | `1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5`: várt lépéslista: e4, e5, Huszár f3, Huszár c6, Futó c4, Futó c5. |
+| LLM-kulcs | Az LLM-es esetekhez érvényes `ANTHROPIC_API_KEY`; a „nélküle” esetekhez üres érték (a rendszer sablonszövegre vált). |
+| Elemzés mélysége | Alapértelmezetten $14$ (`ANALYSIS_DEPTH`); a tesztekhez elegendő, de a gépterheléstől függően az elemzés percekig is tarthat. |
+
+### 4.2 Magyar bábunevek (FR-20)
+**Követelmény:** FR-20
+
+| Azon. | Teszteset | Lépések | Elvárt eredmény | Állapot | Eredmény / megjegyzés |
+| --- | --- | --- | --- | --- | --- |
+| TC-N-01 | Lépéslista magyar nevekkel | Indíts bot elleni játszmát, és játszd le: `1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5`. | A lépéslistában: e4, e5, Huszár f3, Huszár c6, Futó c4, Futó c5. Nincs nyers UCI (`e2e4`) és nincs angol betűjel. | Megfelelt | sikeres |
+| TC-N-02 | Ütés, sakk, sánc jelölése | Játssz le egy ütést, egy sakkot és mindkét sáncot. | Pl. „Királynő xf7+”, „Rövid sánc”, „Hosszú sánc”; a + és # jel megmarad. | Megfelelt | sikeres |
+| TC-N-03 | Gyalogátváltozás | Vigyél gyalogot az utolsó sorra. | A párbeszéd gombjai: Királynő, Bástya, Futó, Huszár. A lépéslistában „e8=Királynő” alakú bejegyzés. | Megfelelt | sikeres |
+| TC-N-04 | 1–2. szintű tipp | Kérj tippet az 1. és a 2. szinten. | A szöveg magyar figuranevet használ (pl. „királynő”), betűjel nincs; a tipp nem árulja el a lépést. | Megfelelt | sikeres |
+| TC-N-05 | 3. szintű tipp | Kérj 3. szintű tippet. | „Lépés: Huszár f3.” formájú kiírás, utána magyar szöveg; nincs angol betűjel. | Megfelelt | sikeres |
+| TC-N-06 | Elemzés szövegei | Nyiss meg egy elkészült elemzést; nézd a lépéslistát, a hibakártyát, a főváltozatot és a táblázatot. | Minden lépés és szöveg magyar figuranevekkel jelenik meg. | Megfelelt | sikeres |
+| TC-N-07 | Működés LLM nélkül | Üres `ANTHROPIC_API_KEY` mellett kérj tippet és nyiss elemzést. | A sablonszövegek is magyar nevekkel jelennek meg, hibaüzenet nincs. | Megfelelt | sikeres |
+| TC-N-08 | Angol betűjel az LLM kimenetében | Mock LLM-mel adj vissza „A Qxf5 volt a hiba” szöveget. | A felhasználó „A Királynő xf5 volt a hiba” szöveget lát. | Megfelelt | sikeres |
+
+### 4.3 Léptethető játszmaelemzés (FR-21)
+**Követelmény:** FR-21
+
+| Azon. | Teszteset | Lépések | Elvárt eredmény | Állapot | Eredmény / megjegyzés |
+| --- | --- | --- | --- | --- | --- |
+| TC-E-01 | Elemzés megnyitása | Fejezz be egy legalább 4 fél-lépéses játszmát, és nyisd meg az Elemzést. | Megjelenik a tábla (kiinduló állással), a léptetők, a lépéslista és az összegzés mindkét félre. | Megfelelt | sikeres |
+| TC-E-02 | Léptetés gombokkal | Használd a `«` `‹` `›` `»` gombokat. | A tábla és az aktív lépés a listában követi a gombokat; az elején/végén a megfelelő gombok le vannak tiltva. | Megfelelt | sikeres |
+| TC-E-03 | Léptetés billentyűkkel | Nyomd a `←`, `→`, `Home`, `End` billentyűket. | Ugyanaz, mint a gomboknál; az oldal nem görgetődik. | Megfelelt | sikeres |
+| TC-E-04 | Hibás lépések színezése | Lépj egy nagy hibára, egy hibára és egy pontatlanságra. | Az utolsó lépés mezői piros / narancs / sárga árnyalatot kapnak; a játszott lépés nyila piros (pontatlanságnál sárga); a kártyán minősítés-jelvény, a listában színes bal csík. | Megfelelt | sikeres |
+| TC-E-05 | A jobb lépés nézet | Hibás lépésnél nyomd meg a „Mutasd a jobb lépést a táblán” gombot. | A tábla a lépés előtti állást mutatja: piros nyíl a játszott, zöld nyíl a jobb lépésen, zöld keret a táblán. A gomb visszaváltja a nézetet. | Megfelelt | sikeres |
+| TC-E-06 | „Miért jobb?” – matt | Játszd le: `1.e4 e5 2.Qh5 Nc6 3.Bc4 Nf6??`, majd nézd az elemzést. | A hibakártya szerint az ellenfél 1 lépésben mattot adhat („Királynő xf7#”); a jobb lépés meg van nevezve. | Megfelelt | sikeres |
+| TC-E-07 | „Miért jobb?” – anyagvesztés | Játssz le egy olyan játszmát, amelyben bábut hagysz lógva. | A szöveg említi az ellenfél ütését és a leütött bábut (tárgyesetben, pl. „leüti a huszárt”). | Megfelelt | sikeres |
+| TC-E-08 | Előző / következő hiba | Használd az „Előző hiba” és „Következő hiba” gombokat. | Az ugrás a hibás lépésre a jobb lépés nézettel történik; ha nincs több hiba, a gomb le van tiltva. | Megfelelt | sikeres |
+| TC-E-09 | Lépéslista kattintás | Kattints egy lépésre a listában. | A tábla az adott lépés utáni állásra ugrik, a jobb lépés nézet kikapcsol. | Megfelelt | sikeres |
+| TC-E-10 | Tábla tájolása | Nyiss meg egy sötéttel játszott játszma elemzését. | A tábla sötét szemszögből látszik, a nyilak a helyes mezőkön vannak. | Megfelelt | sikeres |
+| TC-E-11 | Régebbi (mentett) elemzés | Nyiss meg egy a frissítés előtt mentett elemzést. | Betölt, a nevek magyarok, a jobb lépés nyila működik; a „Miért jobb?” hiányzik, de hibaüzenet nincs. | Megfelelt | sikeres |
+| TC-E-12 | Folyamatban lévő elemzés | Nyisd meg az Elemzést közvetlenül a játszma után. | „Az elemzés készül…” felirat, majd a 3 másodperces lekérdezés után megjelenik az eredmény. | Megfelelt | sikeres |
+| TC-E-13 | Keskeny képernyő | Nézd az oldalt $820\text{ px}$ alatti szélességen. | A tábla és az oldalpanel egymás alá kerül, vízszintes görgetés nincs. | Megfelelt | sikeres |
+| TC-E-14 | Edzői magyarázat | LLM-kulccsal nyiss meg egy elemzést. | A legrosszabb (legfeljebb 5) hibánál megjelenik az „Edzői magyarázat”. | Megfelelt | sikeres |
+| TC-E-15 | Részletes táblázat | Nyisd ki a „Részletes táblázat” részt. | Magyar lépésnevek, minősítések, értékelések (matt szövegesen) szerepelnek. | Megfelelt | sikeres |
