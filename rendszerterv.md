@@ -447,3 +447,15 @@ Az `Analysis` komponens lekéri az elemzést (3 másodpercenként, amíg `pendin
 A `scripts/smoke.py` végponttól végpontig füstteszt (regisztráció, tokenfrissítés, WebSocket, szabálytalan lépés, bot válasza, tipp, feladás, történet, ranglista); a `scripts/collect-logs.sh` a konténerek állapotát és naplóit gyűjti egy fájlba (a tokeneket és jelszavakat maszkolja). Az `/api/healthz` az életjel.
 
 ---
+## 9. Tesztelési stratégia
+
+| Szint | Eszköz és hatókör |
+| --- | --- |
+| Egység (backend) | `pytest`: Elo, óra, botok, minősítés, védőkorlátok, biztonság, `test_hu.py` (magyarítás), `test_explain.py` (hibamagyarázat, köztük egy valós állás: Scholar’s mate). |
+| Szoba- és API-szint | `pytest` SQLite-tal és fakeredissel; játszmaszoba, hitelesítés, barátok, játszmák, ranglista. |
+| Egység (frontend) | `vitest`: `lib.test.ts` (magyar nevek, szövegcsere, feliratok), `chessutil.test.ts` (visszajátszás, matt jelzése, UCI/SAN, szabályos lépések). |
+| Rendszer | `scripts/smoke.py` a futó rendszeren; kézi tesztesetek a Tesztelési jegyzőkönyvben (a tábla vizuális viselkedése: színek, nyilak, pöttyök). |
+
+A tábla tényleges megjelenése (színek, nyilak, pöttyök) automatizáltan csak böngészőalapú teszttel (pl. Playwright) lenne ellenőrizhető; ez a jelenlegi csomagban nincs, a kézi tesztek helyettesítik.
+
+---
