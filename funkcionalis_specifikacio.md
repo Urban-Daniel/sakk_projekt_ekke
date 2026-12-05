@@ -286,3 +286,18 @@ Az elemzés minden lépés-rekordja a következő mezőkkel bővül. A régebben
 * **AC-24.4** A lista kattintása és a gombok ugyanazt az állást adják.
 
 ---
+
+## 5. Nemfunkcionális követelmények
+
+| Terület | Követelmény |
+| --- | --- |
+| Biztonság | A jelszó argon2 hash; a belépési és frissítő jelek rövid élettartamúak, a frissítő jelből csak hash tárolódik; WebSocketen a jel az első üzenetben érkezik (nem az URL-ben), 5 másodpercen belül; bejelentkezési korlátozás (FR-05); minden szabályellenőrzés a szerveren történik. |
+| Teljesítmény | A motorszámítás nem blokkolja a kiszolgálót (külön folyamatkészlet, időkorláttal: $15\text{ s}$); az elemzés háttérfeldolgozóban fut. A tábla léptetése helyi számításból történik, hálózati kérés nélkül. |
+| Megbízhatóság | Lefagyott motorpéldány cseréje; a lépések minden lépés után mentődnek; LLM-hiba vagy hiánya esetén sablonszöveg. |
+| Használhatóság | Magyar felület; billentyűs léptetés; a gombok `aria-label` felirattal és tooltippel; az aktuális lépés `aria-current` jelöléssel; színek mellett szöveges jelzés is van (minősítés neve, jelvény), így a színtévesztő felhasználó sem veszít információt. |
+| Megjelenés | Világos és sötét téma; $820\text{ px}$ alatt egyoszlopos elrendezés; vízszintes görgetés nélkül. |
+| Kompatibilitás | Friss Chrome, Firefox, Edge; Safari 16.4+. A kliens nem használ olyan nyelvi elemet, amely régebbi Safarin megakadályozná a betöltést. |
+| Karbantarthatóság | A magyar leképezés a backendben és a kliensben azonos (`hu.py`, `lib.ts`), mindkettőhöz tesztek tartoznak. |
+| Visszafelé kompatibilitás | A frissítés előtt mentett elemzések megnyithatók és megjeleníthetők. |
+
+---
