@@ -476,3 +476,10 @@ A tábla tényleges megjelenése (színek, nyilak, pöttyök) automatizáltan cs
 | D-10 | A kliens regexe lookbehind nélküli. | Régebbi Safari-verziókon a lookbehind szintaktikai hibát okozna (Bugriport BUG-008). |
 
 ---
+
+## 11. Korlátok és kockázatok
+* A játékszobák egy szerverpéldány memóriájában élnek; több példányhoz Redis pub/sub-ra kötés szükséges (ÖRÖKÖLT-01).
+* A rendszer teljes egészében Docker + PostgreSQL + Redis + Stockfish környezetben még nem lett kipróbálva; az új kód a külső könyvtárakkal (`chessground`, `chess.js`, `python-chess`) sem futott (KOCKÁZAT-01, KOCKÁZAT-04).
+* A „Miért jobb?” szöveg heurisztika (KOCKÁZAT-03).
+* Újraelemzés funkció nincs; régi elemzésekből hiányzik a `why` (ÖRÖKÖLT-05).
+* A kezdő Alembic-migráció kézzel készült, `--autogenerate` összevetés ajánlott (ÖRÖKÖLT-04).
