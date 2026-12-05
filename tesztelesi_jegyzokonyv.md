@@ -42,3 +42,29 @@
 6. Jóváhagyás
 
 ---
+
+## 1. Alapadatok és hatókör
+
+### 1.1 A teszt célja
+A jegyzőkönyv rögzíti, hogy az öt új fejlesztés és a meglévő funkciók közül mit sikerült ellenőrizni, milyen eredménnyel, és mi vár még végrehajtásra. A követelmények a Funkcionális specifikációban (FR-20 … FR-24), a technikai megoldás a Rendszertervben, a talált hibák a Bugriportban szerepelnek.
+
+### 1.2 A tesztkörnyezet
+
+| Elem | Leírás |
+| --- | --- |
+| Végrehajtási környezet | Elszigetelt fejlesztői környezet (Linux), hálózati hozzáférés nélkül. Csomagot telepíteni nem lehetett. |
+| Elérhető eszközök | Python 3, Node.js, TypeScript 6.0 (`tsc`), `tsx`. Nem voltak elérhetők: `python-chess`, FastAPI és társai, `chess.js`, `chessground`, React típusdefiníciók, `vitest`, Stockfish, PostgreSQL, Redis, Docker. |
+| Következmény | A teljes alkalmazás nem futott. Csak a külső könyvtártól független logika futtatható és a kód típushelyessége volt ellenőrizhető. Minden, ami a sakkcsomagokra vagy a böngészőre épül, nem futtatva állapotban van. |
+| Célkörnyezet (ajánlott) | Docker Compose a mellékelt `docker-compose.yml`-lel; böngésző: Chrome, Firefox, Edge (friss), Safari 16.4 vagy újabb; mobil és asztali nézet is. |
+| Tesztelők | Automatizált ellenőrzések: Claude (AI-asszisztens). Kézi tesztek: a projektgazda által kijelölt tesztelő (a 6. fejezet aláírásmezője). |
+
+### 1.3 Állapotok jelentése
+
+| Állapot | Jelentés |
+| --- | --- |
+| Megfelelt | A tesztet lefuttattuk, az elvárt eredményt kaptuk. |
+| Sikertelen | A tesztet lefuttattuk, az eredmény eltért az elvárttól (hibajegy készül a Bugriportban). |
+| Nem futtatva | A tesztet környezeti korlát miatt nem lehetett lefuttatni. Nem jelent sem sikert, sem hibát. |
+| Végrehajtandó | Kézi teszteset, amelyet a kiadás előtt egy tesztelőnek végre kell hajtania; az eredmény oszlopot ő tölti ki. |
+
+---
