@@ -459,3 +459,20 @@ A `scripts/smoke.py` végponttól végpontig füstteszt (regisztráció, tokenfr
 A tábla tényleges megjelenése (színek, nyilak, pöttyök) automatizáltan csak böngészőalapú teszttel (pl. Playwright) lenne ellenőrizhető; ez a jelenlegi csomagban nincs, a kézi tesztek helyettesítik.
 
 ---
+
+## 10. Tervezési döntések
+
+| Azon. | Döntés | Indoklás és következmény |
+| --- | --- | --- |
+| D-01 | A magyar nevek csak a megjelenítési rétegben keletkeznek; belül SAN/UCI marad. | A védőkorlátok, a motor és a tárolás SAN/UCI-ra épülnek; a lecserélésük kockázatot jelentene. Hátrány: a leképezés két helyen él (`hu.py`, `lib.ts`), ezt tesztek őrzik. |
+| D-02 | A magyar nevek teljes szóval, nem magyar betűjellel (V, B, F, H) jelennek meg. | A követelmény („Királynő”) ezt kéri; a szó érthetőbb, a hely pedig elegendő. A sakk-/mattjel és a mezők jelölése megmarad. |
+| D-03 | A „Miért jobb?” determinisztikusan készül a főváltozatból, nem LLM-mel. | Minden hibához, API-kulcs és költség nélkül, ellenőrizhetően. Hátrány: heurisztikus; az LLM-es szöveg kiegészítésként marad. |
+| D-04 | Az elemzési rekord bővül (`uci`, `best_uci`, `*_hu`, `why`), a kliens pedig a régi rekordokat is kezeli. | Nincs migráció és nincs újraelemzés kényszere; viszont a régi elemzésekből hiányzik a `why`. |
+| D-05 | A lépéseket az elemzőoldal a játszmából veszi (`/games/{id}`), nem csak a rekordokból. | Régi rekordok `uci` mező nélkül is megjeleníthetők. |
+| D-06 | A visszajátszás és a szabályos lépések számítása a kliensben, `chess.js`-sel történik. | A léptetés azonnali, hálózat nélkül. A szerver továbbra is minden lépést ellenőriz. |
+| D-07 | Beépített chessground-ecsetek (piros, sárga, zöld), egyedi SVG nélkül. | Kevesebb kód és függőség a belső API-ra; a minősítés árnyalatait a mezők színe adja. |
+| D-08 | A kiemelések a chessground alapstílusának CSS-felülírásai (`.board` előtaggal). | Egyszerű, a betöltési sorrendtől független. Kockázat: a chessground osztályneveinek változása (Bugriport KOCKÁZAT-02). |
+| D-09 | Közös léptető komponens és billentyűkezelő a játéknak és az elemzésnek. | Azonos viselkedés és egyetlen karbantartási hely. |
+| D-10 | A kliens regexe lookbehind nélküli. | Régebbi Safari-verziókon a lookbehind szintaktikai hibát okozna (Bugriport BUG-008). |
+
+---
