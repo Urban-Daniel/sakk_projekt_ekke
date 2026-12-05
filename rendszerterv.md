@@ -244,3 +244,81 @@ A modul két rétegre bontott, hogy a szöveggenerálás sakkcsomag nélkül is 
 
 ---
 
+## 4. Adatmodell
+
+```
++----------------+       birtokol       +----------------+
+|     USERS      | ||----------------o< | REFRESH_TOKENS |
++----------------+                      +----------------+
+    ||       ||
+    ||       || világos / sötét
+    ||       +-----------------------o< +----------------+
+    ||                                  |     GAMES      |
+    || kezdeményez / fogad              +----------------+
+    |                                           ||
+    +-------------o< +--------------+           || elemzése
+                     | FRIEND_LINKS |           |
+                     +--------------+           v (0..1)
+                                        +----------------+
+                                        |    ANALYSES    |
+                                        +----------------+
+```
+*2. ábra: Entitások és kapcsolataik*
+
+### 4.1 Adatszótár
+
+#### 4.1.1 `users`
+
+| Oszlop | Típus | Megjegyzés |
+| --- | --- | --- |
+| `id` | egész, PK | |
+| `username` | szöveg(24), egyedi | Indexelt; 3–24 karakter. |
+| `password_hash` | szöveg(255) | Argon2 hash. |
+| `elo`, `rated_games` | egész | Alapérték: $1200$ és $0$. |
+| `wins`, `losses`, `draws` | egész | Statisztika. |
+| `created_at` | időbélyeg | |
+
+#### 4.1.2 `refresh_tokens`
+
+| Oszlop | Típus | Megjegyzés |
+| --- | --- | --- |
+| `id`, `user_id` | egész, PK / FK | `user_id` → `users.id`, törléskor kaszkád. |
+| `token_hash` | szöveg(64), egyedi | SHA-256 hash; a nyers token nem tárolódik. |
+| `expires_at`, `revoked` | időbélyeg, logikai | |
+
+#### 4.1.3 `friend_links`
+
+| Oszlop | Típus | Megjegyzés |
+| --- | --- | --- |
+| `requester_id`, `addressee_id` | egész, FK | Együtt egyediek. Tiltásnál a `requester_id` a tiltó fél. |
+| `status` | szöveg(12) | `pending`, `accepted`, `declined`, `cancelled`, `blocked`. |
+| `updated_at` | időbélyeg | |
+
+#### 4.1.4 `games`
+
+| Oszlop | Típus | Megjegyzés |
+| --- | --- | --- |
+| `id` | szöveg(32), PK | Véletlen azonosító. |
+| `white_id`, `black_id` | egész, FK, null | Bot ellen az egyik oldal üres. |
+| `bot_level`, `rated` | szöveg / logikai | Botszint kulcsa; pontszámos-e. |
+| `base_seconds`, `inc_seconds`, `white_ms`, `black_ms` | egész | Időkontroll és mentett órállás; $0$ = nincs óra. |
+| `status` | szöveg(10) | `waiting`, `active`, `finished`. |
+| `result`, `reason` | szöveg | Eredmény (`1-0`, `0-1`, `1/2-1/2`) és a lezárás oka. |
+| `moves` | JSON | A lépések UCI-listája; minden lépés után mentődik. |
+| `invite_token` | szöveg, egyedi | Meghívó link. |
+| `hints_used`, `elo_delta_white`, `elo_delta_black` | egész | Tippek száma; az Elo-változás. |
+| `created_at`, `finished_at` | időbélyeg | |
+
+#### 4.1.5 `analyses`
+
+| Oszlop | Típus | Megjegyzés |
+| --- | --- | --- |
+| `game_id` | szöveg, FK, egyedi | Játszmánként legfeljebb egy elemzés; kaszkád. |
+| `status` | szöveg(10) | `pending`, `running`, `done`, `failed`. |
+| `result` | JSON | Lépés-rekordok (lásd 3.5) és az oldalankénti összegzés. |
+| `error`, `created_at` | szöveg, időbélyeg | |
+
+> Az öt új fejlesztés nem módosít adatbázis-sémát, ezért új migráció nem szükséges. Az `analyses.result` JSON-mezői bővültek; a régi rekordok a korábbi mezőkkel érvényesek maradnak.
+
+---
+
