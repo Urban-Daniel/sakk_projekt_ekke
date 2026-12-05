@@ -82,3 +82,14 @@ Súlyosság szerint a hibák (BUG): 0 kritikus, 0 magas, 4 közepes (BUG-002, BU
 | BUG-009 | Használaton kívüli CSS-szabály (`.moves`) | Alacsony | Frontend / Stílus | Javítva | Kód-átvizsgálás |
 
 ---
+
+## 4. Ellenőrzési kockázatok
+
+| Azon. | Cím | Súlyosság | Terület | Állapot | Leírás | Teendő |
+| --- | --- | --- | --- | --- | --- | --- |
+| KOCKÁZAT-01 | A chessground API-hívások nincsenek valódi könyvtárral kipróbálva | Közepes | Frontend | Nyitott | A `setAutoShapes`, `cancelMove`, `Api`/`DrawShape` típusimportok és a beépített ecsetnevek (`red`, `yellow`, `green`) a chessground 9.x ismeretén alapulnak; a környezetben a csomag nem volt telepíthető. | Az első `npm run build` és a TC-E-04 … TC-E-05, TC-P-01 teszt. Eltérés esetén az `Analysis.tsx` és a `GameView.tsx` néhány sorának módosítása. |
+| KOCKÁZAT-02 | A kiemelések és pöttyök CSS-felülírásokon alapulnak | Alacsony | Frontend | Nyitott | A `.board cg-board square.…` szelektorok a chessground belső osztályneveit használják. Egy jövőbeli verzió átnevezése esetén a megjelenés az alapértelmezettre állhat vissza, hiba nélkül. | A chessground verziójának rögzítése a `package.json`-ban; vizuális regressziós ellenőrzés frissítéskor (TC-L-01, TC-P-01). |
+| KOCKÁZAT-03 | A „Miért jobb?” szöveg heurisztikára épül | Közepes | Backend / Elemzés | Nyitott | Az anyagmérleg a motor főváltozatának első 4 fél-lépésére számol (páros hosszra vágva). Rövid főváltozatnál vagy hosszú cserénél a szöveg kevésbé pontos lehet; ilyenkor az értékelésváltozást adó általános szöveg jelenik meg. | Valós Stockfish-kimenetű mintajátszmák átnézése (TC-E-06, TC-E-07); szükség esetén a küszöb (`MIN_MATERIAL_LOSS`) vagy a horizont hangolása. |
+| KOCKÁZAT-04 | A teljes teszt- és build-futtatás hiánya | Közepes | Teljes rendszer | Nyitott | A backend teljes tesztkészlete (87), az explain tesztek (5), a chessutil tesztek (6) és a frontend build nem futottak. A README szerint a teljes rendszer Docker + PostgreSQL + Redis + Stockfish környezetben korábban sem volt kipróbálva. | A Tesztelési jegyzőkönyv 5. fejezetének kilépési feltételei. |
+
+---
