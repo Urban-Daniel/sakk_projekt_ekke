@@ -68,3 +68,23 @@ A jegyzőkönyv rögzíti, hogy az öt új fejlesztés és a meglévő funkciók
 | Végrehajtandó | Kézi teszteset, amelyet a kiadás előtt egy tesztelőnek végre kell hajtania; az eredmény oszlopot ő tölti ki. |
 
 ---
+
+## 2. Összefoglaló
+
+> **Fontos:** a mellékelt kód élő környezetben még nem futott. Az alábbi „Megfelelt” állapotok kizárólag a külső könyvtáraktól független logikára és a típusellenőrzésre vonatkoznak. A kiadás előtt az 5. fejezet kilépési feltételeit teljesíteni kell.
+
+| Terület | Összes | Megfelelt | Sikertelen | Nem futtatva | Végrehajtandó |
+| --- | --- | --- | --- | --- | --- |
+| Automatizált ellenőrzés (futtatott) | 4 | 4 | 0 | 0 | 0 |
+| Automatizált ellenőrzés (környezeti korlát) | 5 | 0 | 0 | 5 | 0 |
+| Kézi: Magyar bábunevek (FR-20) | 8 | 0 | 0 | 0 | 8 |
+| Kézi: Léptethető játszmaelemzés (FR-21) | 15 | 0 | 0 | 0 | 15 |
+| Kézi: Az utolsó lépés kiemelése (FR-22) | 5 | 0 | 0 | 0 | 5 |
+| Kézi: Lehetséges lépések jelzése (FR-23) | 8 | 0 | 0 | 0 | 8 |
+| Kézi: Lépések közötti navigáció játék közben (FR-24) | 10 | 0 | 0 | 0 | 10 |
+| Kézi: Regresszió (meglévő funkciók) | 8 | 0 | 0 | 0 | 8 |
+| **Összesen** | **63** | **4** | **0** | **5** | **54** |
+
+A 4 lefuttatott ellenőrzési tételben nem volt sikertelen eset. Az AT-01 tétel 5, az AT-02 tétel 12 egyedi tesztet tartalmaz (lásd 3.1).
+
+---
