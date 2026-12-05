@@ -404,3 +404,18 @@ Az `Analysis` komponens lekéri az elemzést (3 másodpercenként, amíg `pendin
 * **Tájolás:** sötét, ha a bejelentkezett felhasználó a játszmában sötéttel játszott.
 
 ---
+
+## 7. Biztonság
+
+| Terület | Megoldás |
+| --- | --- |
+| Jelszavak | Argon2 hash; a nyers jelszó nem tárolódik és nem kerül naplóba. |
+| Tokenek | Belépési jel 15 perc, frissítő jel 14 nap; a frissítő jelből csak az SHA-256 hash tárolódik; kijelentkezéskor visszavonás. |
+| WebSocket | A jel az első üzenetben érkezik, nem az URL-ben, így nem kerül hozzáférési naplókba; 5 másodperces határidő. |
+| Brute force | Bejelentkezési korlát felhasználónév és IP szerint (Redis). |
+| Csalás ellen | A szabályokat a szerver ellenőrzi; tipp nem kérhető pontszámos emberi játszmán és nem ellenfél lépése előtt; a tippek száma atomi feltételes frissítéssel korlátozott. |
+| LLM-kimenet | A felhasználó nem lát olyan LLM-szöveget, amely kitalált lépést említ vagy elárulja a lépést az 1–2. tippszinten. |
+| Éles konfiguráció | `ENV=production` mellett a `JWT_SECRET` megadása kötelező, különben az alkalmazás nem indul el. |
+| Ismert gyengeség | A tokenek a böngésző `localStorage`-ában vannak (XSS-kockázat); éles üzemhez httpOnly cookie javasolt (Bugriport ÖRÖKÖLT-03). |
+
+---
