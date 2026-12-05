@@ -148,3 +148,68 @@ A meglévő funkciókat a forráskód és a README alapján rögzítettük. A �
 | FR-19 | Játékvégi elemzés (alap). Legalább 4 fél-lépéses játszma lezárása után a rendszer automatikusan, háttérben elemzést készít Stockfish-sel (mélység 14). Lépésenként: értékelés előtte/utána, centipawn-veszteség, minősítés (pontatlanság $\ge 50$, hiba $\ge 100$, nagy hiba $\ge 300\text{ cp}$; a kiértékelés $\pm 1000\text{ cp}$-re vágva; a nyitás első fél-lépései külön szabály szerint minősülnek, megadott nyitókönyv esetén a könyvi lépések „nyitás” besorolást kapnak), legjobb lépés és főváltozat. Oldalanként átlagos veszteség, számlálók és a legrosszabb legfeljebb 5 hiba szöveges magyarázata (LLM vagy sablon). | M |
 
 ---
+
+## 4. Az öt új fejlesztés részletes specifikációja
+Az alábbi követelmények az 1.1 verzióban kerültek a rendszerbe. Mindegyikhez elfogadási kritériumok (AC) tartoznak; az AC-k a Tesztelési jegyzőkönyv tesztesetein keresztül ellenőrizendők (lásd 7. fejezet).
+
+### 4.1 FR-20 Magyar bábunevek
+**Cél.** Az elemzésben és a tanácsokban a bábuk neve magyarul jelenjen meg; a „Q” helyett „Királynő” szerepeljen, és ugyanez vonatkozzon minden bábu jelölésére.
+
+#### 4.1.1 Leképezés
+
+| SAN-jel | Magyar név | Példa |
+| --- | --- | --- |
+| K | Király | Kg1 → „Király g1” |
+| Q | Királynő | Qxf5+ → „Királynő xf5+” |
+| R | Bástya | Re1 → „Bástya e1” |
+| B | Futó | Bc4 → „Futó c4” |
+| N | Huszár | Nbd2 → „Huszár bd2” |
+| (gyalog) | (nincs jel) | e4, exd5 változatlan; átváltozás: e8=Q# → „e8=Királynő#” |
+| O-O / O-O-O | Rövid / Hosszú sánc | O-O+ → „Rövid sánc+” |
+
+#### 4.1.2 Követelmények
+* A lépések mindenhol a fenti magyar alakban jelennek meg: lépéslista (játékban és elemzésben), tippek, elemzés főváltozata, hibakártyák, részletes táblázat, átváltozás-választó.
+* Az átváltozás-választó gombjai: Királynő, Bástya, Futó, Huszár.
+* A mondatokban használt figuranevek is magyarok (király, királynő, bástya, futó, huszár, gyalog); tárgyesetben a hibamagyarázatokban (pl. „leüti a huszárt”).
+* A szerver az LLM-nek szóló utasításban megtiltja az angol betűjelek használatát. Ha az LLM kimenetében mégis lépésjelölés marad, az a védőkorlát-ellenőrzés után magyarra cserélődik.
+* A sakk (+) és matt (#) jel megmarad a magyar alakban is.
+* A belső működés (motor, védőkorlátok, tárolás) továbbra is a szabványos SAN/UCI jelölést használja; a magyarítás csak megjelenítési réteg.
+
+#### 4.1.3 Elfogadási kritériumok
+* **AC-20.1** A lépéslistában nincs angol betűjel és nincs nyers UCI-lépés.
+* **AC-20.2** A 3. szintű tipp, az elemzés és az LLM-szövegek bármely lépése magyar alakban jelenik meg.
+* **AC-20.3** API-kulcs nélkül, sablonszövegeknél is magyar nevek szerepelnek.
+* **AC-20.4** A szövegcsere idempotens: egy már magyar szöveg másodszori feldolgozása nem változtat rajta.
+
+### 4.2 FR-21 Léptethető játszmaelemzés
+**Cél.** A játszma elemzése után a teljes parti egy vizuálisan léptethető sakktáblán jelenjen meg. A hibákat és a jobb lehetőségeket színek és nyilak jelöljék: egyértelmű legyen, melyik lépés volt hibás, hová kellett volna lépni, és miért lett volna az jobb.
+
+#### 4.2.1 Az oldal felépítése
+* **Összegzés:** mindkét félre az átlagos veszteség (cp) és a pontatlanságok, hibák, nagy hibák száma.
+* **Tábla:** a játszma állása a kiválasztott lépés után; tájolása a játékos színe szerinti.
+* **Léptető sor:** `«` az elejére, `‹` vissza, `›` előre, `»` a végére. Billentyűk: `←`, `→`, `Home`, `End`. Az elején és a végén a megfelelő gombok le vannak tiltva.
+* **Hibaugrás:** „Előző hiba” és „Következő hiba” gomb; az ugrás a hibás lépésre történik, a „jobb lépés” nézettel.
+* **Lépéslista:** két oszlopban (világos, sötét), kattintható; a pontatlanság, hiba és nagy hiba színes bal csíkkal jelölt; az aktuális lépés kiemelt és a lista görgetése követi.
+* **Részletkártya:** a kiválasztott lépés adatai (lásd alább).
+* Jelmagyarázat a tábla alatt, és egy nyitható részletes táblázat minden lépés adatával.
+
+#### 4.2.2 Színek és nyilak
+
+| Minősítés | Küszöb | Az utolsó lépés mezői | A játszott lépés nyila |
+| --- | --- | --- | --- |
+| Pontatlanság | $\ge 50\text{ cp}$ | sárgás árnyalat | sárga |
+| Hiba | $\ge 100\text{ cp}$ | narancs árnyalat | piros |
+| Nagy hiba | $\ge 300\text{ cp}$ | piros árnyalat | piros |
+| Jó / nyitás | – | a normál (sötétebb kék) kiemelés | nincs |
+| A jobb lépés | – | zöld keret a táblán | zöld |
+
+#### 4.2.3 A „jobb lépés” nézet
+Ha a kiválasztott lépésnél a motor legjobb lépése eltér a játszottól, a részletkártyán megjelenik a „Mutasd a jobb lépést a táblán” gomb. Bekapcsolva a tábla a lépés előtti állást mutatja két nyíllal: a játszott lépés piros (pontatlanságnál sárga), a jobb lépés zöld; a tábla zöld kerettel jelzi, hogy ez a „jobb lépés” nézet. A gomb visszaváltja a nézetet. A léptetés és a lista kattintása kikapcsolja a nézetet; a hibaugrás bekapcsolja.
+
+#### 4.2.4 Részletkártya tartalma hibás lépésnél
+* **Cím:** a lépés sorszáma, a fél és a lépés magyar neve, valamint a minősítés jelvénye.
+* **Értékelés:** a lépés előtti és utáni értékelés (matt szövegesen: „matt 3 lépésben”, „matt ellened 2 lépésben”) és a veszteség.
+* Játszott és jobb lépés megnevezve, a színjelzés szerinti négyzettel.
+* „Miért jobb?” determinisztikus magyarázat (lásd lent).
+* **Edzői magyarázat:** az LLM- vagy sablonszöveg, ha az adott lépés a legrosszabb 5 hiba közé tartozik.
+* A motor főváltozata magyar lépésnevekkel.
