@@ -106,3 +106,85 @@ Ezek nem az új fejlesztések hibái; a projekt README-je „Ismert korlátok”
 | ÖRÖKÖLT-05 | A régebben mentett elemzésekben nincs „Miért jobb?” szöveg | Alacsony | Backend / Elemzés | Nyitott | A frissítés előtt mentett elemzések JSON-ja nem tartalmazza a `uci`, `best_uci`, `*_hu` és `why` mezőket. A kliens a magyar neveket és a jobb lépés nyilát visszamenőleg számolja, a `why` szöveg viszont hiányzik. Újraelemzés funkció nincs. | Új fejlesztés mellékhatása |
 
 ---
+
+## 6. Részletes hibaleírások
+
+### BUG-001 · A lépéslista nyers UCI-jelölést mutat
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Alacsony |
+| Terület | Frontend / Játék |
+| Állapot | Javítva |
+| Felfedezés módja | Kód- és felületátvizsgálás |
+| Leírás | Játék közben a „Lépések” lista a szerver UCI-formátumát (pl. `e2e4`, `g1f3`) írta ki, nem olvasható sakklépést. |
+| Reprodukálás | 1. Indíts játszmát. 2. Lépj néhányat. 3. Nézd az oldalsó lépéslistát. |
+| Elvárt viselkedés | Olvasható, magyar nevű lépések (pl. „Huszár f3”). |
+| Tényleges viselkedés | Nyers UCI-karakterláncok: `e2e4`, `g1f3`. |
+| Kiváltó ok | A kliens közvetlenül a `snap.moves` tömböt jelenítette meg; nem volt SAN-átalakítás. |
+| Javítás | A `chessutil.replay` `chess.js`-sel visszajátssza a játszmát és SAN-t ad; a lista `sanHu()`-val magyarosítva jelenik meg, kattintható (`GameView.tsx`). |
+| Igazolás | TC-N-01, AT-12 (`chessutil.test.ts`: `replay`) |
+
+### BUG-002 · Angol figurabetűk (Q, N, B, R, K) a tippekben és az elemzésben
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Közepes |
+| Terület | Backend + Frontend / Honosítás |
+| Állapot | Javítva |
+| Felfedezés módja | Követelmény-összevetés |
+| Leírás | A 3. szintű tipp („Lépés: Nf3”), az elemzés főváltozata, a hibakártyák és az LLM által írt magyarázatok szabványos angol SAN-jelölést használtak. |
+| Reprodukálás | 1. Kérj 3. szintű tippet. 2. Nyiss meg egy elemzést. |
+| Elvárt viselkedés | Minden lépés és szöveg magyar figuranevekkel („Huszár f3”, „Királynő xf5”). |
+| Tényleges viselkedés | Betűjeles SAN: `Nf3`, `Qxf5+`. |
+| Kiváltó ok | A megjelenítés és az LLM-prompt nem tartalmazott honosítást; az LLM a bemenetben látott SAN-t idézte. |
+| Javítás | Új `services/hu.py` (`san_hu`, `localize_text`), a promptokba névszabály; a szerver az LLM-kimenet ellenőrzése után cseréli a lépéseket; a kliensben `sanHu`, `localizeText` (`lib.ts`); az API új `*_hu` mezőket ad. |
+| Igazolás | TC-N-02 … TC-N-08, AT-01, AT-02 |
+
+### BUG-003 · Következetlen megnevezés: „vezér” és „királynő”
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Alacsony |
+| Terület | Backend + Frontend |
+| Állapot | Javítva |
+| Felfedezés módja | Kód- és felületátvizsgálás |
+| Leírás | A figura neve a tippekhez használt szótárban és az átváltozás-választóban „vezér” volt, a követelmény szerint „Királynő”. |
+| Reprodukálás | 1. Léptess gyalogot az utolsó sorra. 2. Nézd a párbeszéd gombjait. |
+| Elvárt viselkedés | Mindenhol „Királynő”. |
+| Tényleges viselkedés | A gomb felirata „Vezér”, a tippszótárban „vezér”. |
+| Kiváltó ok | Eltérő szóhasználat a `coach.py`-ban és a `lib.ts` `PROMO_CHOICES` listában. |
+| Javítás | Egységes „királynő / Királynő”; a szótár a `hu.py`-ból épül; a prompt példái és a `test_guards.py` mintamondata frissítve. |
+| Igazolás | TC-N-03, AT-02 |
+
+### BUG-004 · Az utolsó lépés kiemelése nem sötétebb árnyalatú
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Alacsony |
+| Terület | Frontend / Tábla |
+| Állapot | Javítva |
+| Felfedezés módja | Követelmény-összevetés |
+| Leírás | A chessground alapértelmezett halványzöld kiemelését használtuk, ami világosabb az alap mezőszínnél; a követelmény sötétebb árnyalatot kér. |
+| Reprodukálás | 1. Lépj. 2. Nézd a kiindulási és célmezőt. |
+| Elvárt viselkedés | A két mező az alap mezőszínnél sötétebb. |
+| Tényleges viselkedés | Halványzöld, világosabb kiemelés. |
+| Kiváltó ok | A kiemelés színét nem írtuk felül. |
+| Javítás | `styles.css`: `.board cg-board square.last-move { background-color: rgba(12, 38, 66, .38); }`; hibás lépésnél minősítés szerinti szín (`.err-*`). |
+| Igazolás | TC-L-01 … TC-L-05 |
+
+### BUG-005 · A lehetséges lépések jelzése zöld, nem szürke
+
+| Mező | Tartalom |
+| --- | --- |
+| Súlyosság | Alacsony |
+| Terület | Frontend / Tábla |
+| Állapot | Javítva |
+| Felfedezés módja | Követelmény-összevetés |
+| Leírás | Egy báburakattintás zöld pöttyöket mutatott (chessground alapstílus); a követelmény szürke pöttyöket kér. |
+| Reprodukálás | 1. Kattints egy saját bábura. |
+| Elvárt viselkedés | Szürke pöttyök a szabályos célmezőkön, szürke gyűrű ütésnél. |
+| Tényleges viselkedés | Zöld pöttyök és gyűrű. |
+| Kiváltó ok | Az alapstílus nem lett felülírva. |
+| Javítás | `styles.css`: `move-dest`, `oc.move-dest`, `selected` felülírása szürke színekkel; a szabályos lépések számítása a `legalDests()` függvényben (`chessutil.ts`). |
+| Igazolás | TC-P-01 … TC-P-08 |
