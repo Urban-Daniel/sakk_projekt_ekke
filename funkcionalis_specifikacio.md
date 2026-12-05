@@ -213,3 +213,76 @@ Ha a kiválasztott lépésnél a motor legjobb lépése eltér a játszottól, a
 * „Miért jobb?” determinisztikus magyarázat (lásd lent).
 * **Edzői magyarázat:** az LLM- vagy sablonszöveg, ha az adott lépés a legrosszabb 5 hiba közé tartozik.
 * A motor főváltozata magyar lépésnevekkel.
+#### 4.2.5 A „Miért jobb?” szöveg szabályai
+A szöveget a szerver a motor főváltozatából állítja elő, LLM nélkül, ezért minden pontatlansághoz, hibához és nagy hibához rendelkezésre áll. Két rész: mi romlott el, és mit adott volna a jobb lépés.
+
+| Helyzet | Szöveg |
+| --- | --- |
+| A lépés után az ellenfél mattot adhat | „A lépés után az ellenfél N lépésben mattot adhat (a mattoló lépés neve).” |
+| Az ellenfél válasza leüt egy bábut, és anyagot nyer (legalább 2 gyalognyi különbség) | „Az ellenfél a(z) … lépéssel leüti a … (tárgyesetben), és anyagot nyer.” |
+| Anyagot veszít, de a válasz nem ütés | „A motor főváltozata szerint ezzel kb. N gyalognyi anyagot veszítesz.” |
+| A jobb lépés mattot adott volna | „A(z) … lépéssel N lépésben mattot adhattál volna.” |
+| A jobb lépés ütött volna (és anyagot nyert) | „A(z) … lépéssel leüthetted volna a …” |
+| A jobb lépés sakkot adott volna (és anyagot nyert) | „A(z) … sakkot adott volna, így megtartottad volna a kezdeményezést.” |
+| Más helyzet | „A motor szerint a(z) … erősebb volt: az értékelés X → Y lett a lejátszott lépés után.” |
+
+> Az anyagmérleg a motor főváltozatának első 4 fél-lépésére számol. Ez heurisztika: pozíciós okú előnyt (pl. aktivitás, királybiztonság) a szöveg nem nevez meg, ilyenkor az általános értékelésváltozásos mondat jelenik meg.
+
+#### 4.2.6 Adatok (API)
+Az elemzés minden lépés-rekordja a következő mezőkkel bővül. A régebben mentett elemzések ezeket nem tartalmazzák; a kliens a hiányzó magyar neveket és a jobb lépés mezőit visszamenőleg számolja, a „Miért jobb?” szöveg viszont ilyenkor nem jelenik meg.
+
+| Mező | Típus | Tartalom |
+| --- | --- | --- |
+| `uci` | szöveg | A játszott lépés UCI-jelölése (pl. g8f6). |
+| `best_uci` | szöveg / null | A motor legjobb lépése UCI-ban (a nyílhoz). |
+| `played_hu`, `best_hu` | szöveg | A játszott és a legjobb lépés magyar alakja. |
+| `main_line_hu` | szöveglista | A főváltozat magyar lépésnevekkel (legfeljebb 5 fél-lépés). |
+| `why` | szöveg / null | A „Miért jobb?” magyarázat; csak pontatlanság, hiba, nagy hiba esetén, ha a legjobb lépés eltér a játszottól. |
+
+#### 4.2.7 Elfogadási kritériumok
+* **AC-21.1** Az elemzés oldal tábláján a partit gombokkal, billentyűkkel és a lista kattintásával végig lehet lépkedni.
+* **AC-21.2** Minden hibás lépésnél látszik a minősítés színe, a játszott lépés nyila és a jobb lépés neve.
+* **AC-21.3** A „jobb lépés” nézetben egyszerre látszik a piros (játszott) és a zöld (jobb) nyíl a lépés előtti állásban.
+* **AC-21.4** Minden hibás lépéshez van „Miért jobb?” szöveg (új elemzésnél), API-kulcs nélkül is.
+* **AC-21.5** Matt-szituációnál a szöveg megnevezi a mattot (pl. 3…Nf6?? után: az ellenfél 1 lépésben mattot adhat).
+* **AC-21.6** Régebbi elemzés megnyitható, hiba nélkül; a magyar nevek és a jobb lépés nyila működnek.
+* **AC-21.7** Sötéttel játszott játszmánál a tábla sötét szemszögű.
+
+### 4.3 FR-22 Az utolsó lépés kiemelése
+**Cél.** A táblán az utoljára megtett lépés mezői sötétebb színnel emelődjenek ki.
+* A lépés kiinduló és célmezője az alap mezőszínnél sötétebb árnyalatot kap (sötétkék, átlátszó réteg), világos és sötét mezőn egyaránt.
+* A kiemelés a játékban az élő állásnál és a partitörténet bármely korábbi állásánál is az éppen nézett lépést jelöli; a kiinduló állásnál nincs kiemelés.
+* Az elemzésben ugyanez érvényes; hibás lépésnél a kiemelés a minősítés színét veszi fel (FR-21).
+* A kiemelés nem takarja el a bábukat és a szürke lépéspöttyöket (FR-23).
+* **AC-22.1** Minden lépés után (saját és ellenfél) a két érintett mező sötétebb.
+* **AC-22.2** Visszalépéskor a kiemelés a nézett lépésre vált.
+* **AC-22.3** Világos és sötét operációsrendszer-témánál is jól elkülönül.
+
+### 4.4 FR-23 Lehetséges lépések jelzése
+**Cél.** Ha a játékos rákattint egy bábura, szürke pöttyökkel jelölje a tábla azokat a mezőket, ahová szabályosan léphet.
+* A saját lépésnél egy saját bábu kijelölésekor a bábu összes szabályos célmezőjén szürke pötty jelenik meg; a kijelölt mező is szürkés árnyalatot kap.
+* Ha a lépés ütés, a pötty helyett az ellenfél bábuját szürke gyűrű veszi körül.
+* Csak szabályos lépés jelölődik: kötött báb, sakk alatti állás, sánc és en passant szabályai érvényesek (a szabályos lépéseket a szerverrel azonos szabályrendszer adja).
+* A pöttyre kattintás vagy a bábu odahúzása végrehajtja a lépést; a pöttyök eltűnnek.
+* Az ellenfél lépésénél és a partitörténet korábbi állásainál nincs pötty, és a bábuk nem mozdíthatók.
+* Egérmutató alatt a célmező halvány szürkére vált.
+* **AC-23.1** Egy báburakattintás után pontosan a szabályos célmezők kapnak szürke pöttyöt.
+* **AC-23.2** Ütésnél gyűrű, nem pötty jelenik meg.
+* **AC-23.3** Nem saját lépésnél, illetve korábbi állásnál nem jelenik meg pötty.
+* **AC-23.4** A jelzés zöld színt sehol nem használ.
+
+### 4.5 FR-24 Lépések közötti navigáció játék közben
+**Cél.** A játékos játék közben nyilakkal előre és hátra léphessen a partitörténetben, hogy megtekinthesse a korábbi állásokat.
+* A tábla alatt négy gomb: `«` az elejére, `‹` egy lépés vissza, `›` egy lépés előre, `»` a végére (az élő állásra). Billentyűk: `←`, `→`, `Home`, `End` (beviteli mezőben és módosító billentyűvel nem aktívak).
+* A lépéslista kattintható: egy lépésre kattintva a tábla az adott lépés utáni állást mutatja; az aktuális lépés kiemelt.
+* Korábbi állás nézésekor a tábla csak olvasható: lépni nem lehet, pöttyök nincsenek. A tábla fölött/alatt sáv jelzi: „Korábbi állást nézel (X/Y. lépés)”, és gomb viszi vissza az aktuális álláshoz.
+* A nézés nem hat a játszmára: az óra jár, az ellenfél lépése megérkezik, az időtúllépés és a feladás a szokásos módon működik. Új lépés érkezésekor a nézett állás nem ugrik el; a sáv lépésszáma frissül.
+* Az utolsó lépésre lépve (vagy a gombbal) a nézet újra az élő állást követi.
+* Navigáció közben a nyitott átváltozási párbeszéd bezárul, lépés nem történik.
+* Befejezett játszmában is működik; az élő állás ilyenkor a végállás.
+* **AC-24.1** Gombokkal és billentyűkkel végig lehet lépni az állásokat; a határoknál a gombok le vannak tiltva.
+* **AC-24.2** Korábbi állásban nem lehet lépni.
+* **AC-24.3** Az ellenfél közben megtett lépése nem rántja el a nézett állást, és az élő nézetre visszatérve látszik.
+* **AC-24.4** A lista kattintása és a gombok ugyanazt az állást adják.
+
+---
