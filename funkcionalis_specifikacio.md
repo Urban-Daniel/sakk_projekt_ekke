@@ -311,3 +311,15 @@ Az elemzés minden lépés-rekordja a következő mezőkkel bővül. A régebben
 * **Nyitott kérdés:** szükséges-e a régebbi elemzések újragenerálása, hogy náluk is megjelenjen a „Miért jobb?” szöveg?
 
 ---
+
+## 7. Nyomonkövetési mátrix
+A követelmények és az ellenőrzésükre szolgáló tesztesetek (részletek: Tesztelési jegyzőkönyv).
+
+| Követelmény | Tárgy | Tesztesetek |
+| --- | --- | --- |
+| FR-20 | Magyar bábunevek | TC-N-01 … TC-N-08 (8 db); AT-01, AT-02 |
+| FR-21 | Léptethető játszmaelemzés | TC-E-01 … TC-E-15 (15 db); AT-11, AT-12 |
+| FR-22 | Az utolsó lépés kiemelése | TC-L-01 … TC-L-05 (5 db) |
+| FR-23 | Lehetséges lépések jelzése | TC-P-01 … TC-P-08 (8 db); AT-12 |
+| FR-24 | Lépések közötti navigáció | TC-V-01 … TC-V-10 (10 db); AT-12 |
+| FR-01 … FR-19 | Meglévő funkciók (regresszió) | TC-R-01 … TC-R-08 (8 db); a meglévő backend tesztkészlet (AT-10) |
