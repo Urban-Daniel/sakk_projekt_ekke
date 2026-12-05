@@ -45,3 +45,33 @@
 7. Nyomonkövetési mátrix
 
 ---
+
+## 1. Bevezetés
+
+### 1.1 Cél
+A dokumentum a sakkalkalmazás funkcionális követelményeit rögzíti. Egyrészt leírja a rendszer meglévő funkcióit (FR-01 … FR-19), másrészt részletesen specifikálja az öt új fejlesztést (FR-20 … FR-24), elfogadási kritériumokkal. A technikai megvalósítás a Rendszertervben, az ellenőrzés a Tesztelési jegyzőkönyvben található.
+
+### 1.2 Hatókör
+
+| Hatókörben | Hatókörön kívül |
+| --- | --- |
+| Regisztráció, bejelentkezés, munkamenet<br>Sakkjáték embertől és Stockfish-botoktól<br>Barátok, jelenlét, meghívók<br>Elo-pontszám és ranglista<br>Tippek (edző) és játékvégi elemzés<br>Az öt új fejlesztés (FR-20 … FR-24) | Mobilalkalmazás (natív)<br>Több szerverpéldányos (skálázott) üzem<br>Versenyek, tornák, nézők (megfigyelők)<br>Játszma újraelemzése, elemzés nyitott állásból<br>Nyitókönyv-böngésző, saját variáns-szerkesztő<br>Más nyelvű felület (a felület magyar) |
+
+### 1.3 Fogalmak
+
+| Fogalom | Jelentés |
+| --- | --- |
+| Játszma (parti) | Egy sakkjáték kezdettől a végeredményig. |
+| Fél-lépés (ply) | Egyetlen játékos egy lépése; a lépések számozása ezt használja (1. fél-lépés: világos első lépése). |
+| SAN | Szabványos algebrai jelölés (pl. Nf3, Qxf5+, O-O), a motor és a szerver belső lépésjelölése. |
+| UCI-lépés | Mezőpár-jelölés (pl. e2e4, e7e8q); a lépések tárolási formátuma. |
+| FEN | Egy állás szöveges leírása. |
+| Centipawn (cp) | A kiértékelés egysége: 100 cp = egy gyalog értéke. |
+| Elo | Erősségpontszám; új játékos kezdőértéke 1200. |
+| Stockfish | A játékerőt és az elemzést adó sakkmotor. |
+| Pontszámos játszma | Olyan játszma, amelynek eredménye az Elo-t változtatja. |
+| Minősítés | A lépés gyengeségének besorolása: pontatlanság, hiba, nagy hiba (a centipawn-veszteség alapján). |
+| Utolsó lépés | A táblán a legutóbb megtett lépés kiinduló és célmezője. |
+| Élő állás | A játszma aktuális állása; ellentéte a partitörténetben visszalépve nézett korábbi állás. |
+
+---
