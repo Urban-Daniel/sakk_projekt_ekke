@@ -322,3 +322,23 @@ A modul két rétegre bontott, hogy a szöveggenerálás sakkcsomag nélkül is 
 
 ---
 
+## 5. Interfészek (REST API)
+Minden végpont az `/api` előtag alatt van; az interaktív dokumentáció a `/api/docs` címen érhető el. A védett végpontok `Authorization: Bearer <belépési jel>` fejlécet igényelnek.
+
+| Metódus | Útvonal | Leírás |
+| --- | --- | --- |
+| `POST` | `/auth/register`, `/auth/login` | Regisztráció, bejelentkezés (jelpár). |
+| `POST` | `/auth/refresh`, `/auth/logout` | Jelfrissítés; kijelentkezés (frissítő jel visszavonása). |
+| `GET` | `/auth/me`, `/users/me`, `/users/me/games`, `/users/{username}` | Saját adatok és játszmák; nyilvános profil. |
+| `GET` | `/games/bot-levels` | A botszintek listája. |
+| `POST` | `/games` | Játszma létrehozása (bot / nyitott / meghívó link). |
+| `GET` | `/games/open` | Nyitott játszmák. |
+| `POST` | `/games/join`, `/games/{id}/join` | Csatlakozás meghívó tokennel, illetve nyitott játszmához. |
+| `GET` | `/games/{id}` | Játszma adatai (lépések UCI-ban, szereplők, eredmény). Az elemzőoldal innen veszi a lépéseket. |
+| `POST` | `/games/{id}/hint` | Tipp kérése. Válasz: `level`, `text` (magyar), 3. szinten `move` és `move_hu`, valamint `hints_left`, `now_unrated`. |
+| `GET` | `/games/{id}/analysis` | Az elemzés állapota és eredménye (`status`, `result`), a 3.5 szerinti bővített rekordokkal. |
+| `GET` | `/leaderboard` | Lapozható ranglista. |
+| `GET`/`POST`/`DELETE` | `/friends/…` | Barátlista, kérések (küldés, válasz, visszavonás), törlés, tiltás és feloldás, meghívók (`/friends/invites`, válasz). |
+| `GET` | `/healthz` | Állapotellenőrzés. |
+
+---
