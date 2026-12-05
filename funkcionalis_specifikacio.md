@@ -301,3 +301,13 @@ Az elemzés minden lépés-rekordja a következő mezőkkel bővül. A régebben
 | Visszafelé kompatibilitás | A frissítés előtt mentett elemzések megnyithatók és megjeleníthetők. |
 
 ---
+
+## 6. Korlátok, feltevések, nyitott kérdések
+* A „Miért jobb?” magyarázat heurisztika (4 fél-lépéses horizont); nem helyettesíti az LLM-es edzői szöveget, hanem kiegészíti azt.
+* Régebbi elemzéseknél a „Miért jobb?” hiányzik; újraelemzés funkció nincs a rendszerben (lehetséges későbbi fejlesztés).
+* Az elemzésben a jobb lépés nyila csak olyan lépésnél jelenik meg, ahol a motor legjobb lépése eltér a játszottól.
+* Az elemzés és az edző szövegei csak akkor LLM-alapúak, ha az `ANTHROPIC_API_KEY` meg van adva.
+* A rendszer élő környezetben (Docker, PostgreSQL, Redis, Stockfish) még nem lett végigpróbálva; lásd a Tesztelési jegyzőkönyv kilépési feltételeit.
+* **Nyitott kérdés:** szükséges-e a régebbi elemzések újragenerálása, hogy náluk is megjelenjen a „Miért jobb?” szöveg?
+
+---
