@@ -419,3 +419,31 @@ Az `Analysis` komponens lekéri az elemzést (3 másodpercenként, amíg `pendin
 | Ismert gyengeség | A tokenek a böngésző `localStorage`-ában vannak (XSS-kockázat); éles üzemhez httpOnly cookie javasolt (Bugriport ÖRÖKÖLT-03). |
 
 ---
+## 8. Telepítés és üzemeltetés
+
+### 8.1 Indítás
+1. `cp .env.example .env`, majd a `JWT_SECRET` kitöltése (az `ANTHROPIC_API_KEY` nem kötelező).
+2. `docker compose up --build`; az alkalmazás a `http://localhost` címen, az API-dokumentáció a `/api/docs` alatt érhető el.
+3. Éles üzemben: `SITE_ADDRESS=<domain>`, `ENV=production`, `AUTO_CREATE_TABLES=0`, majd `docker compose run --rm backend alembic upgrade head`.
+4. Fejlesztés Docker nélkül: `uvicorn app.main:app --reload` a backendben, `npm install && npm run dev` a kliensben (Stockfish szükséges, `STOCKFISH_PATH`).
+
+### 8.2 Konfiguráció (környezeti változók)
+
+| Változó | Alapérték | Jelentés |
+| --- | --- | --- |
+| `ENV`, `JWT_SECRET` | `development`, – | Üzemmód; a belépési jelek titkos kulcsa (élesben kötelező). |
+| `DATABASE_URL`, `REDIS_URL` | a Compose állítja | Adatbázis és Redis elérése. |
+| `AUTO_CREATE_TABLES` | `0` | Táblák automatikus létrehozása (csak fejlesztéshez). |
+| `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_DAYS` | `15`, `14` | A jelek élettartama. |
+| `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_SECONDS` | `5`, `600` | Bejelentkezési korlát. |
+| `STOCKFISH_PATH`, `ENGINE_POOL_SIZE`, `ENGINE_TIMEOUT_S` | `/usr/games/stockfish`, `4`, `15` | Motor elérési útja, a készlet mérete, hívásonkénti időkorlát. |
+| `ANALYSIS_DEPTH`, `HINT_DEPTH` | `14`, `16` | Keresési mélység elemzéshez és tipphez. |
+| `BOOK_PATH` | üres | Opcionális Polyglot (`.bin`) nyitókönyv. |
+| `RECONNECT_GRACE_S`, `MAX_HINTS_PER_GAME` | `45`, `5` | Újracsatlakozási türelmi idő; tippek száma. |
+| `INVITE_TTL_S`, `LEADERBOARD_MIN_GAMES` | `60`, `10` | Meghívó érvényessége; ranglista-küszöb. |
+| `ANTHROPIC_API_KEY`, `LLM_MODEL` | üres, `claude-sonnet-5-5` | Az LLM elérése; kulcs nélkül sablonszövegek. |
+
+### 8.3 Megfigyelhetőség
+A `scripts/smoke.py` végponttól végpontig füstteszt (regisztráció, tokenfrissítés, WebSocket, szabálytalan lépés, bot válasza, tipp, feladás, történet, ranglista); a `scripts/collect-logs.sh` a konténerek állapotát és naplóit gyűjti egy fájlba (a tokeneket és jelszavakat maszkolja). Az `/api/healthz` az életjel.
+
+---
