@@ -342,3 +342,65 @@ Minden végpont az `/api` előtag alatt van; az interaktív dokumentáció a `/a
 | `GET` | `/healthz` | Állapotellenőrzés. |
 
 ---
+
+## 6. Frontend tervezés
+
+### 6.1 Modulok
+
+| Fájl (`frontend/src/…`) | Szerep |
+| --- | --- |
+| `App.tsx`, `main.tsx`, `auth.tsx`, `api.ts`, `presence.tsx` | Útválasztás, hitelesítési környezet, API-kliens (tokenfrissítéssel), jelenlét-kapcsolat. |
+| `pages/` `AuthPage`, `Lobby`, `Friends`, `Leaderboard`, `Profile` | Belépés, előszoba, barátok, ranglista, profil. |
+| `pages/GameView.tsx` (módosítva) | A játszma nézet: tábla, óra, lépéslista, partinavigáció, tipp, feladás, döntetlen. |
+| `pages/Analysis.tsx` (új) | Az elemzés: léptethető tábla, színek és nyilak, részletkártya, lépéslista. Korábban a `Profile.tsx` része volt. |
+| `StepNav.tsx` (új) | Léptető gombok, `stepTo()` és a billentyűkezelő `useStepKeys()` – a játék és az elemzés közös eleme. |
+| `chessutil.ts` (új) | `chess.js`-alapú segédek: `replay` (SAN-ok, FEN-ek, sakkjelzések), `legalDests`, `squaresOf`, `uciFromSan`, `turnOf`. |
+| `lib.ts` (bővítve) | Tiszta segédek: `sanHu`, `localizeText`, `evalHu`, `CLASS_HU`, `isError`; az átváltozás-választó magyar feliratai. |
+| `styles.css` (bővítve) | A tábla kiemelései, léptető sor, lépéslista, elemzőoldal elrendezése és színei. |
+
+### 6.2 Visszajátszás és navigáció (FR-24)
+A játszma nézet a szerver `state` üzeneteiből kapja a `moves` listát. A `replay()` ebből `chess.js`-sel előállítja az állások (FEN), a lépések (SAN) és a sakkjelzések tömbjét; ez csak akkor számolódik újra, ha a lépéslista változik (`useMemo`).
+
+| Állapot / érték | Jelentés |
+| --- | --- |
+| `viewPly` | `null`: az élő állást követjük. Szám: ennyi lépés utáni korábbi állást nézünk. |
+| `ply` | `viewPly` vagy a lépések száma, $0$ és a lépésszám közé vágva. |
+| `live` | `ply` a lépésszámmal egyenlő. Csak ilyenkor lehet lépni, és csak a soron levőnek. |
+
+A tábla frissítő hatása élő állásnál a szerver `fen` értékét, korábbi állásnál a visszajátszott FEN-t használja; ilyenkor `movable.color` nincs beállítva, a kijelölés megszűnik (`cancelMove`).
+Az utolsó lépés kiemelése a nézett lépés UCI-jából számolódik (`lastMove`).
+Az utolsó lépésre lépve `viewPly` újra `null`, így az élő állást követjük; új lépés érkezésekor a nézett állás nem ugrik el.
+A billentyűk (`←`, `→`, `Home`, `End`) globális eseménykezelővel működnek, beviteli mezőben és módosító billentyűvel nem aktívak.
+A lépéslista egy rácsos (grid) elrendezésű, kattintható gombsor; az aktuális elem `aria-current="step"` jelölést kap, és a lista a megfelelő pozícióra görget.
+
+### 6.3 Lehetséges lépések és kiemelések (FR-22, FR-23)
+A célmezőket a chessground a `movable.dests` alapján rajzolja ki; ezt a `legalDests(fen)` adja `chess.js` szabályos lépéseiből. A színeket a chessground alapstílusának felülírása adja a `styles.css`-ben, a `.board` előtaggal, így a betöltési sorrend nem számít:
+
+| Szelektor | Hatás |
+| --- | --- |
+| `.board cg-board square.last-move` | Az utolsó lépés mezői: sötétkék, átlátszó réteg (`rgba(12, 38, 66, .38)`). |
+| `… square.move-dest` | Szürke pötty (`background-image`, így a háttérszín – pl. az utolsó lépésé – megmarad). |
+| `… square.oc.move-dest` | Ütésnél szürke gyűrű. |
+| `… square.selected` | A kijelölt mező szürkés. |
+| `.board.err-blunder\|mistake\|inaccuracy … square.last-move` | Az elemzésben a hibás lépés mezői a minősítés színét kapják. |
+| `.board.view-best` | Zöld keret a „jobb lépés” nézetben. |
+
+### 6.4 Az elemzés nézet (FR-21)
+Az `Analysis` komponens lekéri az elemzést (3 másodpercenként, amíg `pending` vagy `running`) és a játszmát (`/games/{id}`). A `Review` komponens a lépéseket a játszmából veszi (ennek hiányában a rekordok `uci` mezőiből), és `replay()`-jel állítja elő az állásokat.
+
+| Állapot | Szerep |
+| --- | --- |
+| `ply` ($0 \dots N$) | A kiválasztott lépés; a tábla az ennyi lépés utáni állást mutatja. |
+| `showBest` | A „jobb lépés” nézet. A léptetés kikapcsolja, a hibaugrás és a gomb bekapcsolja. |
+
+| Nézet | Tábla és rajzok |
+| --- | --- |
+| Normál (`showBest` = hamis) | Állás: `fens[ply]`. Utolsó lépés: `moves[ply-1]`. Hibás lépésnél egy nyíl a játszott lépésen (piros, pontatlanságnál sárga) és a minősítés színe a mezőkön. |
+| Jobb lépés (`showBest` = igaz, a legjobb lépés eltér) | Állás: `fens[ply-1]` (a lépés előtt). Két nyíl: a játszott (piros/sárga) és a jobb lépés (zöld). Zöld keret a táblán. |
+
+* **Nyilak:** a chessground `setAutoShapes` hívása; a `red`, `yellow`, `green` beépített ecseteket használjuk, így nincs egyedi SVG-definíció.
+* **Régi elemzések:** ha a rekord nem tartalmaz `best_uci`-t, a jobb lépést a kliens `uciFromSan(fen, best)`-tel számolja a lépés előtti állásból; a magyar neveket `sanHu`-val képezi.
+* **Hibaugrás:** az „Előző/Következő hiba” a `isError(class)` rekordok `ply` értékei között keres.
+* **Tájolás:** sötét, ha a bejelentkezett felhasználó a játszmában sötéttel játszott.
+
+---
