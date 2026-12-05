@@ -75,3 +75,32 @@ A dokumentum a sakkalkalmazás funkcionális követelményeit rögzíti. Egyrés
 | Élő állás | A játszma aktuális állása; ellentéte a partitörténetben visszalépve nézett korábbi állás. |
 
 ---
+
+## 2. Általános leírás
+
+### 2.1 Szerepkörök
+
+| Szerepkör | Jogosultságok |
+| --- | --- |
+| Vendég | Regisztrálhat és bejelentkezhet. A játék, a barátok és az elemzés bejelentkezést igényel. |
+| Játékos | Játszmát hoz létre és játszik (bot vagy ember ellen), tippet kér, barátokat kezel, megnyitja saját játszmái elemzését, megnézi a ranglistát és a profilokat. |
+| Rendszer | Automatikus szereplők: a Stockfish-bot, az edző (tippek), az elemző feldolgozó (worker) és az óra. |
+
+### 2.2 Működési környezet
+* **Kliens:** modern asztali és mobil böngésző (Chrome, Firefox, Edge friss verziója; Safari 16.4 vagy újabb). A felület reszponzív, 820 pixel alatt a panelek egymás alá kerülnek.
+* **Nyelv:** a teljes felület magyar; a figurák és lépések megnevezése magyar (FR-20).
+* **Szerver:** Docker Compose; PostgreSQL, Redis, Stockfish, opcionálisan Anthropic API az edzői és elemző szövegekhez. API-kulcs nélkül a rendszer sablonszövegekkel működik.
+
+### 2.3 Felületek
+
+| Képernyő | Feladata |
+| --- | --- |
+| Belépés / regisztráció | Fiók létrehozása és bejelentkezés. |
+| Előszoba (lobby) | Új játszma indítása bot, nyitott fogadás vagy meghívó link ellen; nyitott játszmák listája. |
+| Játszma | Tábla, óra, lépéslista, partinavigáció, feladás, döntetlen, tipp (FR-08 … FR-13, FR-20, FR-22 … FR-24). |
+| Elemzés | Játékvégi elemzés léptethető táblával (FR-19, FR-21). |
+| Barátok | Barátkérések, barátlista, jelenlét, kihívás. |
+| Ranglista | Elo-sorrend a legalább 10 pontszámos játszmát játszott játékosokról. |
+| Profil | Statisztika, Elo, játszmák listája az elemzés linkjével. |
+
+---
