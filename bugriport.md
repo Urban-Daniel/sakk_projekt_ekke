@@ -66,3 +66,19 @@ A dokumentum a feltöltött projekt átvizsgálása és az öt új fejlesztés b
 Súlyosság szerint a hibák (BUG): 0 kritikus, 0 magas, 4 közepes (BUG-002, BUG-006, BUG-007, BUG-008), 5 alacsony. Egyik tétel sem „Lezárva”, mert élő környezetben még nem történt igazolás.
 
 ---
+
+## 3. Hibalista
+
+| Azon. | Cím | Súlyosság | Terület | Állapot | Felfedezés módja |
+| --- | --- | --- | --- | --- | --- |
+| BUG-001 | A lépéslista nyers UCI-jelölést mutat | Alacsony | Frontend / Játék | Javítva | Kód- és felületátvizsgálás |
+| BUG-002 | Angol figurabetűk (Q, N, B, R, K) a tippekben és az elemzésben | Közepes | Backend + Frontend / Honosítás | Javítva | Követelmény-összevetés |
+| BUG-003 | Következetlen megnevezés: „vezér” és „királynő” | Alacsony | Backend + Frontend | Javítva | Kód- és felületátvizsgálás |
+| BUG-004 | Az utolsó lépés kiemelése nem sötétebb árnyalatú | Alacsony | Frontend / Tábla | Javítva | Követelmény-összevetés |
+| BUG-005 | A lehetséges lépések jelzése zöld, nem szürke | Alacsony | Frontend / Tábla | Javítva | Követelmény-összevetés |
+| BUG-006 | Az elemzés oldalon nincs sakktábla: a hiba helye nem látható | Közepes | Frontend / Elemzés | Javítva | Követelmény-összevetés |
+| BUG-007 | LLM nélküli tartalék magyarázat nem mondja meg, miért jobb a másik lépés | Közepes | Backend / Elemzés | Javítva | Kód-átvizsgálás |
+| BUG-008 | A SAN-szövegcsere regexe lookbehindet használ: régi Safarin az oldal nem töltődik be | Közepes | Frontend / Kompatibilitás | Javítva | Önellenőrzés a dokumentálás során |
+| BUG-009 | Használaton kívüli CSS-szabály (`.moves`) | Alacsony | Frontend / Stílus | Javítva | Kód-átvizsgálás |
+
+---
