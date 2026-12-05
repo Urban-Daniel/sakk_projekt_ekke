@@ -88,3 +88,35 @@ A jegyzőkönyv rögzíti, hogy az öt új fejlesztés és a meglévő funkciók
 A 4 lefuttatott ellenőrzési tételben nem volt sikertelen eset. Az AT-01 tétel 5, az AT-02 tétel 12 egyedi tesztet tartalmaz (lásd 3.1).
 
 ---
+
+## 3. Automatizált tesztek
+
+### 3.1 Lefuttatott ellenőrzések
+
+| Azon. | Tesztcsomag | Hatókör | Db | Állapot | Futtatás módja | Megjegyzés |
+| --- | --- | --- | --- | --- | --- | --- |
+| AT-01 | `backend/tests/test_hu.py` | Magyar bábunevek: figuralépések, gyalog, sánc, átváltozás, szövegcsere, idempotencia | 5 | Megfelelt | Python 3, kézi betöltővel (pytest nélkül) | A modul nem függ a `python-chess` csomagtól, ezért itt futtatható volt. |
+| AT-02 | `frontend/src/lib.test.ts` | Meglévő segédek + magyar nevek, szövegcsere, matt-felirat, hibaosztályok | 12 | Megfelelt | `tsx` + minimális vitest-helyettesítő (shim) | A valódi `vitest` nem volt telepíthető; a shim az `expect` néhány illesztőjét valósítja meg. |
+| AT-03 | TypeScript típusellenőrzés | Az új és módosított fájlok szigorú (strict) típusellenőrzése | – | Megfelelt | `tsc` 6.0, a react/chess.js/chessground csomagok kézi típus-stubjaival | Az új fájlokban (`Analysis`, `StepNav`, `chessutil`, `lib`) nincs hiba. A stubok miatt a könyvtár-API használatát nem igazolja. |
+| AT-04 | SAN-szövegcsere regex (Safari-kompatibilis változat) | A lookbehind nélküli minta viselkedése példamondaton | 1 | Megfelelt | Node.js, közvetlen kiértékelés | A BUG-008 javítását igazolja. |
+
+#### 3.1.1 Az AT-01 és AT-02 tesztek tartalma
+* **Figuralépések:** `Qxf5+` → „Királynő xf5+”, `Nf3` → „Huszár f3”, `Bc4`, `Re1`, `Kg1`, valamint egyértelműsítő `Nbd2` → „Huszár bd2”.
+* **Gyalog, sánc, átváltozás:** `e4`, `exd5` változatlan; `O-O` → „Rövid sánc”; `O-O-O+` → „Hosszú sánc+”; `e8=Q#` → „e8=Királynő#”.
+* **Szövegcsere:** a mondatban csak a lépések cserélődnek („az e4 mező” marad), és a második futtatás már nem változtat a szövegen (idempotencia).
+* **Átváltozás-választó:** a gombok felirata Királynő, Bástya, Futó, Huszár (a korábbi „Vezér” helyett).
+* **Matt-értékelés:** `M3` → „matt 3 lépésben”, `-M2` → „matt ellened 2 lépésben”; a hibaosztályok helyes szűrése.
+
+### 3.2 Nem futtatott ellenőrzések
+
+| Azon. | Tesztcsomag | Hatókör | Db | Állapot | Futtatás módja | Ok / megjegyzés |
+| --- | --- | --- | --- | --- | --- | --- |
+| AT-10 | Teljes backend tesztkészlet | 87 teszt (77 meglévő + 10 új) | 87 | Nem futtatva | – | A `python-chess`, FastAPI, SQLAlchemy, argon2 stb. nem telepíthető (nincs hálózat). A 77 meglévő tesztről a README számol be, azt nem ellenőriztem. |
+| AT-11 | `backend/tests/test_explain.py` | Hibamagyarázat szövegei és tények (Scholar’s mate) | 5 | Nem futtatva | – | A modul importálja a `python-chess` csomagot. |
+| AT-12 | `frontend/src/chessutil.test.ts` | Visszajátszás, sakk/matt jelzés, UCI/SAN átalakítás, szabályos lépések | 6 | Nem futtatva | – | A `chess.js` nem volt telepíthető. |
+| AT-13 | Teljes frontend teszt és build | `npm test`, `npm run build` | – | Nem futtatva | – | Nincs `node_modules` és hálózat. |
+| AT-14 | Rendszerteszt Dockerrel | `docker compose up`: PostgreSQL, Redis, Stockfish, worker | – | Nem futtatva | – | A README szerint a kód ilyen környezetben korábban sem volt kipróbálva. |
+
+Az AT-11 és AT-12 tesztfájlok megírva a csomagban találhatók, a `pytest`, illetve `npm test` futtatás részei lesznek. Az `explain.py` és `chessutil.ts` kódja csak átvizsgálással és típusellenőrzéssel lett ellenőrizve, működésüket élő környezetben igazolni kell.
+
+---
