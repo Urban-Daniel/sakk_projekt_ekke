@@ -164,3 +164,83 @@ A rendszer öt konténerből áll (Docker Compose; 1. ábra). A böngészőből 
 | Üzemeltetés | Docker Compose, Caddy |
 
 ---
+
+## 3. Backend tervezés
+
+### 3.1 Modulok
+
+| Modul (`backend/app/…`) | Szerep |
+| --- | --- |
+| `main.py`, `config.py`, `db.py` | Alkalmazás-indítás (motorkészlet, jelenlét, játszmakezelő), környezeti változók, adatbázis-kapcsolat. |
+| `models.py`, `security.py`, `ratelimit.py` | Adatmodell; jelszóhash és tokenek; bejelentkezési korlát (Redis). |
+| `routers/` `auth`, `users`, `friends`, `games`, `leaderboard` | REST végpontok. |
+| `routers/ws.py` | WebSocket végpontok (`/ws/game/{id}`, `/ws/presence`); hitelesítés az első üzenettel. |
+| `services/game_manager.py` | `GameRoom` (egy játszma szobája) és `GameManager` (szobák, mentés, lezárás). |
+| `services/clock.py`, `engine.py`, `bots.py`, `elo.py` | Sakkóra; Stockfish-folyamatkészlet; botszintek; Elo-számítás (tiszta függvények). |
+| `services/coach.py`, `guards.py`, `llm.py` | Tippek (3 szint), védőkorlátok az LLM kimenetén, LLM-kliens. |
+| `services/classify.py`, `analysis.py`, `worker.py` | Lépésminősítés; játékvégi elemzés; Arq-feldolgozó. |
+| `services/explain.py` (új) | A „Miért jobb?” szöveg: tények a főváltozatból és magyar szöveg. |
+| `services/hu.py` (új) | Magyar bábunevek és lépésjelölések; szövegben lévő lépések cseréje. |
+| `services/presence.py`, `queue.py`, `results.py` | Jelenlét-hub; elemzés ütemezése; a játszma lezárása (eredmény, Elo, statisztika). |
+
+### 3.2 Játszmaszoba és WebSocket-protokoll
+Minden aktív játszmához egy `GameRoom` tartozik a szerver memóriájában: a tábla (`python-chess`), a lépések listája, az óra, a döntetlenajánlat és a csatlakozott kapcsolatok. Műveletek zárral (`asyncio.Lock`) sorosítottak. Minden lépés után a lépéslista és az óraállás mentődik, így újraindítás után a szoba helyreállítható.
+
+| Irány | Üzenet | Tartalom és hatás |
+| --- | --- | --- |
+| kliens → szerver | `auth` | Az első üzenet: `{type:"auth", token}`; 5 másodpercen belül kötelező, különben a kapcsolat 4401 kóddal zárul. |
+| kliens → szerver | `move` | `{uci}`: lépés. A szerver ellenőrzi a soron levő felet és a szabályosságot. |
+| kliens → szerver | `resign`, `offer_draw`, `accept_draw`, `decline_draw` | Feladás és döntetlenajánlat kezelése. |
+| kliens → szerver | `sync`, `ping` | Az állapot újraküldése; szívverés. |
+| szerver → kliens | `state` | Teljes pillanatkép: `game_id`, `fen`, `moves` (UCI), `turn`, `status`, `result`, `reason`, `white_id`, `black_id`, `bot_level`, `check`, `clock`, `draw_offer_by`. |
+| szerver → kliens | `error` | Szöveges hibaüzenet (pl. szabálytalan lépés, ismeretlen üzenet). |
+
+A kliens a `state` üzenetekből építi az állapotát; az élő állás forrása mindig a szerver `fen` mezője. A partitörténet visszajátszásához a kliens a `moves` listát használja (lásd 6. fejezet).
+
+### 3.3 Óra, bot, pontozás
+* **Óra (`clock.py`):** a kívülről kapott időpontokból számol (tesztelhető); a lépő fél idejéből levonja az eltelt időt, hozzáadja a növekményt; a lejárat külön időzítővel zárja le a játszmát.
+* **Bot (`bots.py`, `engine.py`):** nyolc szint; a „Kezdő” … „Amatőr” szinteken Skill Level és mélység szabályoz, a „Haladó” és felette UCI_Elo korlát. Csak a kalibrált szint adhat Elo-pontot.
+* **Elo (`elo.py`):** $K = 40$ (első 30 pontszámos játszma), $20$, $2400$ felett $10$; emberek között a két $K$ átlagával, zéróösszegűen; bot ellen csak az ember pontja változik, legfeljebb $+12$, és $200$ ponttal gyengébb bot ellen nulla.
+* **Lezárás (`results.py`):** eredmény mentése, statisztika és Elo frissítése, majd legalább 4 fél-lépés esetén `Analysis` rekord létrehozása és az elemzés ütemezése.
+
+### 3.4 Edző és védőkorlátok
+A `coach.py` a motor elemzéséből strukturált adatot képez (legjobb lépés, főváltozat, a lépő figura, ütés/sakk, és fenyegetés „üres lépés” alapján). Három szint van: az 1. és 2. szinten az LLM-nek tilos a lépést vagy a célmezőt megneveznie. A `guards.py` a válaszban keresi a legjobb lépést és célmezőt, és kitalált lépést is; elutasítás esetén legfeljebb 3 próbálkozás, majd adatból képzett sablonszöveg. Tipp csak saját lépés előtt kérhető, játszmánként legfeljebb 5 darab; pontszámos emberi játszmán nem kérhető, bot elleni pontszámosnál pedig a játszma pontszám nélkülivé válik.
+
+### 3.5 Játékvégi elemzés
+
+#### 3.5.1 Folyamat
+1. A játszma lezárásakor a `results.py` `pending` állapotú `Analysis` rekordot ment és feladatot tesz a Redis-sorba.
+2. A worker `running` állapotra állítja a rekordot, és minden állást (a kiinduló állást és minden lépés utánit) kiértékel Stockfish-sel, mélység: $14$. Az állásonként a főváltozat (legfeljebb 5 fél-lépés SAN-ban, a teljes változat lépésobjektumokban) is megmarad.
+3. Lépésenként: a lépő szemszögéből az előtte/utána értékelés, centipawn-veszteség, minősítés ($50/100/300\text{ cp}$ küszöbök, $\pm 1000\text{ cp}$ vágás, mattkezelés), legjobb lépés és főváltozat.
+4. Pontatlanság, hiba és nagy hiba esetén, ha a legjobb lépés eltér a játszottól, az `explain.py` előállítja a `why` szöveget.
+5. Oldalanként a legrosszabb legfeljebb 5 hibára magyarázat készül: LLM-mel (védőkorláttal ellenőrizve, egy újrapróbálkozással), különben sablonnal. Az eredmény magyar lépésnevekre cserélve kerül a rekordba.
+6. `done` állapot; hiba esetén `failed` és a hibaüzenet. A kliens háromszekundumonként kérdezi le az állapotot.
+
+#### 3.5.2 Az elemzési rekord szerkezete
+
+| Mező | Állapot | Tartalom |
+| --- | --- | --- |
+| `ply`, `move_number`, `color` | meglévő | A fél-lépés sorszáma, a lépés száma, a lépő fél. |
+| `played`, `best`, `main_line` | meglévő | Játszott lépés, legjobb lépés, főváltozat – szabványos SAN-ban. |
+| `eval_before`, `eval_after`, `loss`, `class` | meglévő | Értékelések (pl. `+0.35`, `M3`, `-M2`), veszteség cp-ben, minősítés. |
+| `uci`, `best_uci` | új | A játszott és a legjobb lépés UCI-ban, a nyilak megrajzolásához. |
+| `played_hu`, `best_hu`, `main_line_hu` | új | Magyar megjelenítési alakok. |
+| `why` | új | Determinisztikus „Miért jobb?” magyarázat (vagy `null`). |
+| `explanation` | meglévő | A legrosszabb hibák edzői szövege (a `mistakes` listában); magyar lépésnevekkel. |
+
+### 3.6 Hibamagyarázat (`explain.py`)
+A modul két rétegre bontott, hogy a szöveggenerálás sakkcsomag nélkül is tesztelhető legyen:
+* **`facts_for` (`python-chess`-függő):** a lépés előtti állásból, a játszott lépésből, a legjobb főváltozatból és a lejátszott lépés utáni főváltozatból (az ellenfél legjobb folytatása) tényeket állít elő: az ellenfél válasza és annak ütése, a legjobb lépés ütése és sakkja, mattok, valamint az anyagmérleg-különbség.
+* **`compose_why` (tiszta függvény):** a tényekből magyar szöveget épít: egy mondat arról, mi romlott el, és egy arról, mit adott volna a jobb lépés; ha egyik sem alkalmazható, az értékelésváltozást mondja el.
+* **Anyagmérleg.** A legjobb főváltozat első 4 fél-lépésének és a „játszott lépés + az ellenfél főváltozatának első 1 vagy 3 lépése” sornak a lépő szempontjából vett anyagnyereségét hasonlítja össze (gyalog $1$, futó/huszár $3$, bástya $5$, királynő $9$). Mindkét sor páros hosszú, így az ellenfél válaszával zárul, és nem egy megszakadt csere közepét méri. Ha a különbség legalább 2 gyalognyi, a szöveg anyagvesztést említ.
+
+> Az algoritmus heurisztika: a pozíciós előnyöket nem nevezi meg, és rövid főváltozatnál az általános (értékelésváltozásos) szöveget adja. Lásd a Bugriport KOCKÁZAT-03 tételét.
+
+### 3.7 Honosítás (`hu.py`)
+* **`san_hu(san)`:** egy SAN-lépés magyar alakja (`Qxf5+` → „Királynő xf5+”, `O-O` → „Rövid sánc”, `e8=Q#` → „e8=Királynő#”).
+* **`localize_text(text)`:** a szövegben egy reguláris kifejezéssel megtalált lépéseket cseréli; a mezőnevek („az e4 mező”) és a már magyar szövegek érintetlenek maradnak, a művelet idempotens.
+* **`NAMING_RULE`:** a promptokhoz fűzött szabály, amely megtiltja az angol betűjelek használatát.
+* **Sorrend:** az LLM kimenete először a védőkorlát-ellenőrzésen megy át (`invented_moves`, `leaks_move`) szabványos SAN-nal, és csak ezután történik a magyarítás. Így a védőkorlátok működése nem változik.
+
+---
+
