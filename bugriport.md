@@ -29,3 +29,27 @@
 6. Részletes hibaleírások
 
 ---
+
+## 1. Alapadatok
+
+### 1.1 A hibajelentés célja és forrásai
+A dokumentum a feltöltött projekt átvizsgálása és az öt új fejlesztés beépítése közben azonosított tételeket tartalmazza: javított hibákat, a követelményektől való eltéréseket, nyitott kockázatokat és a README-ben már rögzített, örökölt korlátokat. A tételek forrása kód- és felületátvizsgálás, a követelményekkel való összevetés és az automatizált ellenőrzések; az élő környezetben talált hibák a kézi tesztek (lásd Tesztelési jegyzőkönyv) után kerülnek ide.
+
+> **Mit jelent a „javítva”?** A hibát a kódban kijavítottuk, és ahol lehetett, automatizált ellenőrzés igazolja. Ahol az igazolás sakkcsomagot vagy böngészőt igényel (lásd Tesztelési jegyzőkönyv, AT-11 … AT-14), a javítás élő környezetben még ellenőrzésre vár.
+
+### 1.2 Súlyossági skála és állapotok
+
+| Súlyosság | Jelentés |
+| --- | --- |
+| Kritikus | Az alkalmazás nem használható, adatvesztés vagy biztonsági rés. |
+| Magas | Fő funkció nem működik, nincs kerülőmegoldás. |
+| Közepes | Funkció hibás vagy hiányos, van kerülőmegoldás; vagy jelentős kockázat. |
+| Alacsony | Kozmetikai, szóhasználati vagy karbantartási kérdés. |
+
+| Állapot | Jelentés |
+| --- | --- |
+| Nyitott | Azonosított, még nem javított tétel vagy ellenőrzendő kockázat. |
+| Javítva | A javítás elkészült. |
+| Lezárva | Javítva, és a tesztelő élő környezetben igazolta. |
+
+---
