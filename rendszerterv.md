@@ -53,3 +53,17 @@
 11. Korlátok és kockázatok
 
 ---
+
+## 1. Bevezetés
+
+### 1.1 Cél és hatókör
+A dokumentum a sakkalkalmazás felépítését írja le: az architektúrát, a komponenseket, az adatmodellt, az interfészeket és az üzemeltetési szempontokat. Kiemelten tárgyalja az öt új fejlesztés (FR-20 … FR-24) műszaki megoldását. A követelmények a Funkcionális specifikációban találhatók.
+
+### 1.2 Tervezési alapelvek
+* **A szabályok a szerveren élnek.** Minden lépést a szerver ellenőriz; a kliens csak megjelenít és javasol. A kliens saját szabályszámítása (pöttyök, visszajátszás) kizárólag megjelenítési célú.
+* **A motor nem blokkol.** A Stockfish külön folyamatokban fut, minden hívás időkorlátos és awaitelhető; a hosszú elemzés háttérfeldolgozóba kerül.
+* **Belső és megjelenített jelölés szétválasztása.** Belül szabványos SAN és UCI van (motor, védőkorlátok, tárolás); a magyar nevek csak a megjelenítési rétegben keletkeznek.
+* **Az LLM opcionális és korlátozott.** API-kulcs nélkül minden funkció működik sablonszöveggel; az LLM kimenetét védőkorlátok ellenőrzik, mielőtt a felhasználó látná.
+* **Visszafelé kompatibilitás.** Az adatbázis sémája nem változik; az elemzés JSON-ja csak bővül, a régi rekordok olvashatók maradnak.
+
+---
