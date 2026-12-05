@@ -104,3 +104,47 @@ A dokumentum a sakkalkalmazás funkcionális követelményeit rögzíti. Egyrés
 | Profil | Statisztika, Elo, játszmák listája az elemzés linkjével. |
 
 ---
+
+## 3. Meglévő funkciók követelményei
+A meglévő funkciókat a forráskód és a README alapján rögzítettük. A „P” oszlop a prioritás (M = kötelező, F = fontos).
+
+### 3.1 Fiók és hitelesítés
+
+| Azon. | Követelmény | P |
+| --- | --- | --- |
+| FR-01 | Regisztráció. A felhasználónév 3–24 karakter (betű, szám, aláhúzás), egyedi; a jelszó 8–128 karakter. A jelszót a rendszer argon2 hash-ként tárolja. | M |
+| FR-02 | Bejelentkezés. Sikeres belépés után a rendszer rövid élettartamú belépési jelet (15 perc) és frissítő jelet (14 nap) ad. | M |
+| FR-03 | Munkamenet-frissítés. A lejárt belépési jelet a kliens a frissítő jellel cseréli. A frissítő jelből csak a hash tárolódik. | M |
+| FR-04 | Kijelentkezés. A frissítő jel visszavonódik. | M |
+| FR-05 | Bejelentkezési korlátozás. Felhasználónév szerint 5 sikertelen kísérlet után 10 percre zárolás; IP-címre tágabb keret (négyszeres). | M |
+
+### 3.2 Játszmák
+
+| Azon. | Követelmény | P |
+| --- | --- | --- |
+| FR-06 | Játszma létrehozása. A játékos színt (világos, sötét, véletlen), pontszámos jelleget és időkontrollt (alapidő + növekmény) választ. Módok: bot ellen, nyitott játszma (lobby), meghívó link. | M |
+| FR-07 | Csatlakozás. Nyitott játszmához vagy meghívó linkkel lehet csatlakozni; a játszma a második játékos belépésekor indul. | M |
+| FR-08 | Lépés és szabályellenőrzés. A szerver minden lépést ellenőriz (szabályosság, soron levő fél); szabálytalan lépést elutasít. Gyalogátváltozásnál a játékos bábut választ. A lépések a szerveren mentődnek. | M |
+| FR-09 | Sakkóra. Szerveroldali óra (alapidő + növekmény). Emberek között az óra az első lépéspár után indul. Bot ellen nincs óra. Az idő lejártakor a játszma lezárul. | M |
+| FR-10 | A játszma vége. Matt, patt és szabály szerinti döntetlen; feladás; döntetlenajánlat (ajánlás, elfogadás, elutasítás); időtúllépés. A lezárás rögzíti az eredményt és az okot. | M |
+| FR-11 | Újracsatlakozás. Kapcsolatszakadás után 45 másodperces türelmi idő; ezen belül a játszma folytatható, utána az eredmény rögzül. Újraindítás után a játszma a mentett lépésekből folytatható. | F |
+
+### 3.3 Ellenfelek, edző és közösség
+
+| Azon. | Követelmény | P |
+| --- | --- | --- |
+| FR-12 | Bot ellenfél. Nyolc szint a Stockfish erősségének korlátozásával. Csak a kalibrált szintek (Haladó és felette) adhatnak Elo-pontot. | M |
+| FR-13 | Edző (tippek). Játszmánként legfeljebb 5 tipp, három szinten: 1. általános irány, 2. a lényeges figura vagy terület, 3. a konkrét lépés. Az 1–2. szint nem árulhatja el a lépést (védőkorlát). API-kulcs nélkül sablonszöveg. Tipp csak a saját lépés előtt kérhető; pontszámos játszmában emberi ellenfél ellen nem kérhető; bot elleni pontszámos játszmában a tipp kérése után a játszma pontszám nélkülivé válik. | F |
+| FR-14 | Barátok. Barátkérés küldése, elfogadása, elutasítása, visszavonása; barát törlése; felhasználó tiltása és a tiltás feloldása. | F |
+| FR-15 | Jelenlét és kihívás. A barátok online állapota (szívverés, 45 másodperces időkorlát); játszmára hívás, a meghívó 60 másodpercig érvényes. | F |
+
+### 3.4 Pontozás és áttekintés
+
+| Azon. | Követelmény | P |
+| --- | --- | --- |
+| FR-16 | Elo és statisztika. Kezdőérték 1200. K-faktor: az első 30 pontszámos játszmában 40, utána 20, 2400 felett 10. Emberek között a két K átlagával, így a változás zéróösszegű. Bot ellen csak az ember pontja változik: nyereség legfeljebb 12; 200 ponttal gyengébb bot ellen nincs pontszerzés. A győzelem/vereség/döntetlen számláló minden játszmánál frissül. | M |
+| FR-17 | Ranglista. Elo szerint csökkenő sorrend, lapozható; csak a legalább 10 pontszámos játszmát játszott játékosokkal. | F |
+| FR-18 | Profil és játszmalista. Statisztika, Elo és a játékos lejátszott játszmái. | F |
+| FR-19 | Játékvégi elemzés (alap). Legalább 4 fél-lépéses játszma lezárása után a rendszer automatikusan, háttérben elemzést készít Stockfish-sel (mélység 14). Lépésenként: értékelés előtte/utána, centipawn-veszteség, minősítés (pontatlanság $\ge 50$, hiba $\ge 100$, nagy hiba $\ge 300\text{ cp}$; a kiértékelés $\pm 1000\text{ cp}$-re vágva; a nyitás első fél-lépései külön szabály szerint minősülnek, megadott nyitókönyv esetén a könyvi lépések „nyitás” besorolást kapnak), legjobb lépés és főváltozat. Oldalanként átlagos veszteség, számlálók és a legrosszabb legfeljebb 5 hiba szöveges magyarázata (LLM vagy sablon). | M |
+
+---
