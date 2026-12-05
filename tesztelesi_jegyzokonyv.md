@@ -225,3 +225,26 @@ Az AT-11 és AT-12 tesztfájlok megírva a csomagban találhatók, a `pytest`, i
 | TC-R-08 | Profil és játszmák listája | Nyisd meg a profilod. | A játszmák listája megjelenik, a befejezettekhez az elemzés linkje is. | Megfelelt | sikeres |
 
 ---
+
+## 5. Kilépési feltételek és ajánlás
+A kiadás akkor javasolt, ha az alábbi feltételek mind teljesülnek:
+* A teljes backend tesztkészlet (`pytest`, 87 teszt) hiba nélkül lefut, beleértve a `test_explain.py` új tesztjeit.
+* A frontend `npm test` (`lib` és `chessutil` tesztek) és az `npm run build` hiba nélkül lefut; a TypeScript-fordítás a valódi típusdefiníciókkal is tiszta.
+* A 4. fejezet összes kézi tesztesete „Megfelelt”; különösen a TC-E-04, TC-E-05, TC-E-06 (nyilak és színek) és TC-P-01 … TC-P-03 (szürke pöttyök), mert ezek a chessground tényleges megjelenítésére épülnek.
+* Regresszióként a TC-R-01 … TC-R-08 mind megfelelt.
+* Nincs nyitott „Magas” vagy „Kritikus” súlyosságú hiba a Bugriportban.
+
+### 5.1 Kiemelt kockázatok az első futtatáskor
+* A chessground API-hívásai (`setAutoShapes`, `cancelMove`, a `chessground/draw` típusimport) a 9.x verzióra épülnek; verzióeltérés esetén ezek módosítása szükséges lehet.
+* A szürke pöttyök és a kiemelések CSS-felülírásokon alapulnak (`.board cg-board square.…`); ha a chessground osztálynevei eltérnek, a megjelenés visszaállhat az alapértelmezettre.
+* A „Miért jobb?” szöveg 4 fél-lépéses főváltozatból számol; a szöveg tartalmát a TC-E-06 és TC-E-07 esettel, valós Stockfish-kimenettel kell ellenőrizni.
+
+---
+
+## 6. Jóváhagyás
+
+| Szerep | Név | Dátum | Aláírás |
+| --- | --- | --- | --- |
+| Tesztelő (kézi tesztek) | | | |
+| Fejlesztő | | | |
+| Projektgazda / jóváhagyó | | | |
