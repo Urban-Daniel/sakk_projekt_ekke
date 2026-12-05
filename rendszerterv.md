@@ -67,3 +67,100 @@ A dokumentum a sakkalkalmazás felépítését írja le: az architektúrát, a k
 * **Visszafelé kompatibilitás.** Az adatbázis sémája nem változik; az elemzés JSON-ja csak bővül, a régi rekordok olvashatók maradnak.
 
 ---
+
+## 2. Architektúra
+
+### 2.1 Áttekintés
+A rendszer öt konténerből áll (Docker Compose; 1. ábra). A böngészőből érkező kéréseket a Caddy fogadja: a statikus kliensfájlokat kiszolgálja, az `/api/*` és `/ws/*` útvonalakat a backendnek továbbítja. A játszmaállapot és a lépések a PostgreSQL-ben, a jelenlét, a bejelentkezési korlát és a feladatsor a Redisben van.
+
+| Szolgáltatás | Technológia | Feladat |
+| --- | --- | --- |
+| `web` | Caddy + statikus kliens | A felépített React-kliens kiszolgálása, reverse proxy, automatikus HTTPS (`SITE_ADDRESS`), gzip tömörítés. Az ismeretlen útvonalak az `index.html`-re esnek (kliensoldali útválasztás). |
+| `backend` | FastAPI (async) | REST API, WebSocket-kapcsolatok, játszmaszobák, óra, bot, edző. Saját Stockfish-folyamatkészletet futtat. |
+| `worker` | Arq | A lezárt játszmák háttérben futó elemzése (Stockfish, minősítés, hibamagyarázat, opcionális LLM). |
+| `db` | PostgreSQL 16 | Felhasználók, tokenek, barátságok, játszmák, elemzések. |
+| `redis` | Redis 7 | Jelenlét, bejelentkezési korlát számlálók, az elemzési feladatsor. |
+
+```
+                       +-----------------------------------+
+                       |             Böngésző              |
+                       |     React + TypeScript + Vite     |
+                       |       Chessground, chess.js       |
+                       +-----------------+-----------------+
+                                         | HTTP, WebSocket
+                                         v
+                       +-----------------------------------+
+                       |            web (Caddy)            |
+                       |    statikus fájlok, reverse proxy |
+                       |    /api/* és /ws/* -> backend     |
+                       +--------+-----------------+--------+
+                                |                 |
+                                v                 v
++---------------------------------------------------------------------------------+
+|                               backend (FastAPI)                                 |
+|                                                                                 |
+|   +-------------------------------+         +-------------------------------+   |
+|   |         REST routerek         |         |           WebSocket           |   |
+|   |    auth · users · friends     |         |     /ws/game · /ws/presence   |   |
+|   |       games · leaderboard     |         +---------------+---------------+   |
+|   +---------------+---------------+                         |                   |
+|                   |                                         v                   |
+|                   v                         +-------------------------------+   |
+|   +-------------------------------+         |          GameManager          |   |
+|   |         Edző (coach)          |         |       GameRoom · Clock        |   |
+|   |           + guards            |         +---------------+---------------+   |
+|   +-------+---------------+-------+                         |                   |
+|           |               |                                 |                   |
+|           |               +----------------+----------------+                   |
+|           |                                |                                    |
+|           |                                v                                    |
+|           |                 +-------------------------------+                   |
+|           |                 |          EnginePool           |                   |
+|           |                 |           Stockfish           |                   |
+|           |                 +-------------------------------+                   |
++-----------|---------------------------------------------------------------------+
+            |                                         |
+            | (opcionális)                            | (mentés)
+            v                                         v
++-----------------------+               +---------------------------+
+|     Anthropic API     |               |        PostgreSQL         |
+|  (edző és elemző is)  |               +---------------------------+
++-----------------------+                             ^
+            ^                                         |
+            |                                         | (mentés)
++-----------|-----------------------------------------|---------------------------+
+|           |                    worker (Arq)         |                           |
+|           |                                         |                           |
+|   +-------+-----------------------------------------+-------+                   |
+|   |                     Játékvégi elemzés                   |                   |
+|   |               analysis · classify · explain             |                   |
+|   +----------------------------+----------------------------+                   |
+|                                |                                                |
+|                                v                                                |
+|                 +-------------------------------+                               |
+|                 |          EnginePool           |                               |
+|                 |           Stockfish           |                               |
+|                 +-------------------------------+                               |
++---------------------------------------------------------------------------------+
+                                 ^
+                                 | elemzési feladat
+                 +---------------+---------------+
+                 |             Redis             |
+                 |     jelenlét · korlátozás ·   |
+                 |           feladatsor          |
+                 +-------------------------------+
+```
+*1. ábra: A rendszer komponensei és kapcsolataik*
+
+### 2.2 Technológiai verem
+
+| Réteg | Technológia |
+| --- | --- |
+| Backend | Python, FastAPI, SQLAlchemy (async, asyncpg), Alembic, python-chess, argon2, JWT (HS256), Arq, Redis kliens |
+| Sakkmotor | Stockfish (UCI), folyamatkészletként; bot-erősség: Skill Level, UCI_Elo, mélység és időkorlát kombinációja |
+| LLM (opcionális) | Anthropic API; az edzői tippekhez és az elemzés magyarázataihoz |
+| Frontend | React, TypeScript, Vite, Chessground (tábla), chess.js (szabályok, visszajátszás) |
+| Tesztelés | pytest (SQLite és fakeredis a Postgres/Redis helyett), vitest |
+| Üzemeltetés | Docker Compose, Caddy |
+
+---
