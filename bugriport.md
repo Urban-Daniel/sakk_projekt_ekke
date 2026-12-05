@@ -93,3 +93,16 @@ Súlyosság szerint a hibák (BUG): 0 kritikus, 0 magas, 4 közepes (BUG-002, BU
 | KOCKÁZAT-04 | A teljes teszt- és build-futtatás hiánya | Közepes | Teljes rendszer | Nyitott | A backend teljes tesztkészlete (87), az explain tesztek (5), a chessutil tesztek (6) és a frontend build nem futottak. A README szerint a teljes rendszer Docker + PostgreSQL + Redis + Stockfish környezetben korábban sem volt kipróbálva. | A Tesztelési jegyzőkönyv 5. fejezetének kilépési feltételei. |
 
 ---
+
+## 5. Örökölt, dokumentált korlátok
+Ezek nem az új fejlesztések hibái; a projekt README-je „Ismert korlátok” fejezetéből, illetve az új fejlesztések mellékhatásából kerültek ide, hogy egy helyen legyenek.
+
+| Azon. | Cím | Súlyosság | Terület | Állapot | Leírás | Forrás |
+| --- | --- | --- | --- | --- | --- | --- |
+| ÖRÖKÖLT-01 | A játékszobák egy szerverpéldány memóriájában élnek | Közepes | Backend / Skálázás | Nyitott | Több backend-példányhoz a szobák Redis pub/sub-ra kötése még hátravan. A lépések minden lépés után mentődnek, ezért újraindítás után a játszma folytatható. | README, „Ismert korlátok” |
+| ÖRÖKÖLT-02 | Újraindítás után a szoba az utoljára mentett órállást használja | Alacsony | Backend / Óra | Nyitott | Újraindításkor az óra az utolsó mentett állapotra áll vissza, ezért az eltelt idő kismértékben eltérhet a valóditól. | README, „Ismert korlátok” |
+| ÖRÖKÖLT-03 | Az access/refresh token a `localStorage`-ban van | Közepes | Frontend / Biztonság | Nyitott | XSS esetén a token ellophatóvá válik; éles üzemhez httpOnly cookie javasolt. | README, „Ismert korlátok” |
+| ÖRÖKÖLT-04 | A kezdő Alembic-migráció kézzel készült | Alacsony | Adatbázis | Nyitott | `alembic revision --autogenerate` futtatásával ellenőrizendő, hogy nem jelez eltérést a modellekhez képest. Az öt új fejlesztés nem módosít adatbázis-sémát. | README, „Ismert korlátok” |
+| ÖRÖKÖLT-05 | A régebben mentett elemzésekben nincs „Miért jobb?” szöveg | Alacsony | Backend / Elemzés | Nyitott | A frissítés előtt mentett elemzések JSON-ja nem tartalmazza a `uci`, `best_uci`, `*_hu` és `why` mezőket. A kliens a magyar neveket és a jobb lépés nyilát visszamenőleg számolja, a `why` szöveg viszont hiányzik. Újraelemzés funkció nincs. | Új fejlesztés mellékhatása |
+
+---
