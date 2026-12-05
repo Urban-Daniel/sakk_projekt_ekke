@@ -11,3 +11,45 @@
 | Dátum | 2026. október 28. |
 | Állapot | Jóváhagyásra kész tervezet |
 | Kapcsolódó dokumentumok | Funkcionális specifikáció · Tesztelési jegyzőkönyv · Bugriport |
+
+### Verziótörténet
+
+| Verzió | Dátum | Változás |
+| --- | --- | --- |
+| 0.9 | 2026.10.28. | A kiinduló rendszer műszaki leírása a forráskód alapján. |
+| 1.1 | 2026.10.28. | Az öt új fejlesztés műszaki terve: `hu.py`, `explain.py`, bővített elemzési rekord, `chessutil.ts`, `StepNav.tsx`, `Analysis.tsx`, kiemelések CSS-e. |
+
+### Tartalomjegyzék
+
+1. Bevezetés
+   1.1 Cél és hatókör
+   1.2 Tervezési alapelvek
+2. Architektúra
+   2.1 Áttekintés
+   2.2 Technológiai verem
+3. Backend tervezés
+   3.1 Modulok
+   3.2 Játszmaszoba és WebSocket-protokoll
+   3.3 Óra, bot, pontozás
+   3.4 Edző és védőkorlátok
+   3.5 Játékvégi elemzés
+   3.6 Hibamagyarázat (`explain.py`)
+   3.7 Honosítás (`hu.py`)
+4. Adatmodell
+   4.1 Adatszótár
+5. Interfészek (REST API)
+6. Frontend tervezés
+   6.1 Modulok
+   6.2 Visszajátszás és navigáció (FR-24)
+   6.3 Lehetséges lépések és kiemelések (FR-22, FR-23)
+   6.4 Az elemzés nézet (FR-21)
+7. Biztonság
+8. Telepítés és üzemeltetés
+   8.1 Indítás
+   8.2 Konfiguráció (környezeti változók)
+   8.3 Megfigyelhetőség
+9. Tesztelési stratégia
+10. Tervezési döntések
+11. Korlátok és kockázatok
+
+---
