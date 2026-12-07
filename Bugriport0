@@ -2,7 +2,7 @@ SAKKALKALMAZÁS
 Bugriport
 A fejlesztés során talált hibajegyek, javítások, regressziós ellenőrzések és ismert korlátozások
 Projekt	Sakk alkalmazás 
-Dokumentum verzió	1.1
+Dokumentum verzió	1.2
 Készítési Dátuma	2026. november 10.
 Felhasználás	AFP projekt dokumentáció
 
@@ -35,22 +35,27 @@ Korlátozás	Tudatosan nem része a jelenlegi hatókörnek.
 1.3 Összesítés	
 
 Kategória	Darab
-Rögzített hibajegy	4
-Ellenőrizve lezárt	4
+Rögzített hibajegy	5
+Ellenőrizve lezárt	5
 Nyitott kritikus vagy magas	0
 
 2. Lezárt hibák
 
 ID	Súly	Hiba	Gyökér ok	Javítás	Állapot
 BUG-001	Alacsony	A lehetséges lépés zöld színnel jelöli, nem szürkével	Az alapstílus nem lett felülírva	A lehetséges lépések jelölésének színét zöldről szürkére módosítása	Javítva
+BUG-002	Alacsony	Lépés jelölési egyértelműségének jelölése	Hiányzó UCI–SAN átalakítás	SAN forma átalakítás	Javítva
+BUG-003	Közepes	Bábuk megnevezési jelölés	Helytelen megnevezés	angol figurajelöléseket magyar megfelelőkre cserélése	Javítva
+BUG-004	Alacsony	Vezér megnevezés	Egységes szóhasználat hiánya	Vezér szó használatának lecserélése	Javítva
+BUG-005	Alacsony	Utolsó lépés szín helytelen	Hibás színbeállítás	A lehetséges lépések jelölésének színe módosítása	Javítva
 
 2.1 Reprodukció és regresszió
 
 ID	Reprodukció	Regresszió eredmény
 BUG-001	Játék indítása -> Bábura kattintás	Lehetséges lépések zöld színnel jelenik meg
-BUG-002	Alacsony	Lépés jelölési egyértelműségének jelölése	Hiányzó UCI–SAN átalakítás	SAN forma átalakítás	Javítva
-BUG-003	Közepes	Bábuk megnevezési jelölés	Helytelen megnevezés	angol figurajelöléseket magyar megfelelőkre cserélése	Javítva
-BUG-004	Alacsony	Vezér megnevezés	Egységes szóhasználat hiánya	Vezér szó használatának lecserélése	Javítva
+BUG-002	Játék játszása -> lépések jelölése oldalt 	A lépések egyértelmű jelölése
+BUG-003	Játék játszása -> lépések jelölése oldalt	A bábuk magyar megnevezése jelenik meg
+BUG-004	Játék játszása -> Királynővel való lépés -> lépések jelölése oldalt	Csak a Királynő megnevezés jelenik meg
+BUG-005	Játék végig játszása -> utolsó lépés megtekintése	Az utolsó lépés megfelelő árnyalatot használ
 
 3. Részletes hibajegy
 
@@ -102,3 +107,14 @@ Gyökér ok	Egységes szóhasználat hiánya
 Javítás	Vezér szó használatának lecserélése
 Regresszió	Csak a Királynő megnevezés jelenik meg
 
+Mező	Tartalom
+Azonosító	BUG-005
+Cím	Utolsó lépés szín helytelen
+Környezet	Sakk alkalmazás 1.2
+Reprodukció	Játék végig játszása -> utolsó lépés megtekintése
+Elvárt	Az utolsó lépés megfelelő árnyalatot használ
+Tényleges	Az utolsó lépés hibás árnyalatot használ
+Súly és prioritás	Alacsony
+Gyökér ok	Hibás színbeállítás
+Javítás	A lehetséges lépések jelölésének színe módosítása
+Regresszió	Az utolsó lépés megfelelő árnyalatot használ
