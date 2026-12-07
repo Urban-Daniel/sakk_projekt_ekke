@@ -63,6 +63,9 @@ FT-17	Mutasd a lépés kérése	Pontosan megmondja mi a legjobb lépés	Legjobb 
 FT-18	Elemzés részletei	Az ai kielemezi a lépéseket és értékeli 	Az ai kielemezi a lépéseket és értékeli	Sikeres
 FT-19	Játék visszanézése	Lépésenként visszanézhető a játék menete	Visszanézi a játékot	Sikeres
 FT-20	Játék visszanézése billentyűvel	Lépésenként visszanézhető a játék menete billentyűzet használatával	Visszanézi a játékot billentyűzet használatával	Sikeres
+FT-21	Elemzés színei	Az elemzés során a hibák nagysága alapján színet kapnak a lépések	A hibákat különböző színekkel jelöli	Sikeres
+FT-22	Játék visszanézése eleje gomb	A gomb visszavisz a játszma elejére	A gomb visszavisz a játszma elejére	Sikeres
+FT-23	Játék visszanézése eleje vége	A gomb visszavisz a játszma végére	A gomb visszavisz a játszma végére	Sikeres
 
 
 
@@ -98,8 +101,8 @@ UT-07	Király formája	A játék indításával a király bábuk felismerhető �
 	
 Tesztcsoport	Tervezett	Sikeres	Sikertelen	Nem futtatható
 Backend és adatkezelési tesztek	5	5	0	0
-Funkcionális tesztek	20	20	0	0
+Funkcionális tesztek	23	23	0	0
 Automatizált tesztek	7	7	0	0
-Összesen	32	32	0	0
+Összesen	35	35	0	0
 
 
