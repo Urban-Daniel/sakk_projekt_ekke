@@ -56,6 +56,11 @@ FT-10	Huszár kiütés	A huszár csak L lépésben üti ki az ellenfél bábúj�
 FT-11	Királynő kiütés	A királynő átlósan, függőlegesen és vízszintesen üti ki az ellenfél bábúját	A sakk szabályai szerint támadja az ellenfél bábúját	Sikeres
 FT-12	Király kiütés	A király átlósan, függőlegesen és vízszintesen csak 1 mezőt lépve üti ki az ellenfél bábúját	A sakk szabályai szerint támadja az ellenfél bábúját	Sikeres
 FT-13	Gyalogpromóció	ha a gyalogos eléri a tábla másik oldalát akkor átalakul.	A gyalogos átalakul	Sikeres
+FT-14	Sáncolás	Sáncolás hajtása a bástya és király között	Sáncolás sikeres	Sikeres
+FT-15	Tipp kérése	Segítséget ír ki a következő lépéshez	Segítség kiírása	Sikeres
+FT-16	Pontosabb tipp kérése	Részletesebb segítséget ír ki a következő lépéshez	Részletesebb segítség kiírása	Sikeres
+FT-17	Mutasd a lépés kérése	Pontosan megmondja mi a legjobb lépés	Legjobb lépés kiírása	Sikeres
+
 
 3.Backoffice és adatkezelési tesztelés
 
@@ -89,8 +94,8 @@ UT-07	Király formája	A játék indításával a király bábuk felismerhető �
 	
 Tesztcsoport	Tervezett	Sikeres	Sikertelen	Nem futtatható
 Backend és adatkezelési tesztek	5	5	0	0
-Funkcionális tesztek	13	13	0	0
+Funkcionális tesztek	17	17	0	0
 Automatizált tesztek	7	7	0	0
-Összesen	25	25	0	0
+Összesen	29	29	0	0
 
 
