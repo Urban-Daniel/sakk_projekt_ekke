@@ -35,8 +35,8 @@ Korlátozás	Tudatosan nem része a jelenlegi hatókörnek.
 1.3 Összesítés	
 
 Kategória	Darab
-Rögzített hibajegy	1
-Ellenőrizve lezárt	1
+Rögzített hibajegy	4
+Ellenőrizve lezárt	4
 Nyitott kritikus vagy magas	0
 
 2. Lezárt hibák
@@ -48,6 +48,10 @@ BUG-001	Alacsony	A lehetséges lépés zöld színnel jelöli, nem szürkével	A
 
 ID	Reprodukció	Regresszió eredmény
 BUG-001	Játék indítása -> Bábura kattintás	Lehetséges lépések zöld színnel jelenik meg
+BUG-002	Alacsony	Lépés jelölési egyértelműségének jelölése	Hiányzó UCI–SAN átalakítás	SAN forma átalakítás	Javítva
+BUG-003	Közepes	Bábuk megnevezési jelölés	Helytelen megnevezés	angol figurajelöléseket magyar megfelelőkre cserélése	Javítva
+BUG-004	Alacsony	Vezér megnevezés	Egységes szóhasználat hiánya	Vezér szó használatának lecserélése	Javítva
+
 3. Részletes hibajegy
 
 Mező	Tartalom
@@ -62,4 +66,39 @@ Gyökér ok	Az alapstílus nem lett felülírva
 Javítás	styles.css: move-dest, oc.move-dest, selected felülírása szürke színekkel
 Regresszió	A lehetséges lépések most már szürke pöttyel jelenik meg
 
+Mező	Tartalom
+Azonosító	BUG-002
+Cím	Lépés jelölési egyértelműségének jelölése
+Környezet	Sakk alkalmazás 1.1
+Reprodukció	Játék játszása -> lépések jelölése oldalt
+Elvárt	A lépések egyértelmű jelölése (pl.: e7)
+Tényleges	A lépések nem egyértelmű jelölése (pl.: e6e7)
+Súly és prioritás	Alacsony
+Gyökér ok	Hiányzó UCI–SAN átalakítás
+Javítás	SAN forma átalakítás
+Regresszió	A lépések egyértelmű jelölése (pl.: e7)
+
+Mező	Tartalom
+Azonosító	BUG-003
+Cím	Bábuk megnevezési jelölés
+Környezet	Sakk alkalmazás 1.1
+Reprodukció	Játék játszása -> lépések jelölése oldalt
+Elvárt	A bábuk magyar megnevezése
+Tényleges	A bábuk angol megfelelőjük kezdőbetűit használják
+Súly és prioritás	Közepes
+Gyökér ok	Helytelen megnevezés
+Javítás	angol figurajelöléseket magyar megfelelőkre cserélése
+Regresszió	A bábuk magyar megnevezése jelenik meg
+
+Mező	Tartalom
+Azonosító	BUG-004
+Cím	Vezér megnevezés
+Környezet	Sakk alkalmazás 1.1
+Reprodukció	Játék játszása -> Királynővel való lépés -> lépések jelölése oldalt
+Elvárt	Csak a Királynő megnevezés jelenik meg
+Tényleges	A Királynő Vezérként is megjelenik
+Súly és prioritás	Alacsony
+Gyökér ok	Egységes szóhasználat hiánya
+Javítás	Vezér szó használatának lecserélése
+Regresszió	Csak a Királynő megnevezés jelenik meg
 
