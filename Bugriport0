@@ -47,6 +47,8 @@ BUG-002	Alacsony	Lépés jelölési egyértelműségének jelölése	Hiányzó U
 BUG-003	Közepes	Bábuk megnevezési jelölés	Helytelen megnevezés	angol figurajelöléseket magyar megfelelőkre cserélése	Javítva
 BUG-004	Alacsony	Vezér megnevezés	Egységes szóhasználat hiánya	Vezér szó használatának lecserélése	Javítva
 BUG-005	Alacsony	Utolsó lépés szín helytelen	Hibás színbeállítás	A lehetséges lépések jelölésének színe módosítása	Javítva
+BUG-006	Közepes	Sakktábla nem jelenik meg elemzés során	Hiányzó sakktábla-komponens	sakktábla-komponenst beépítése az elemzési oldalra	Javítva
+BUG-007	Közepes	Elemzés során magyarázat hiányosság	Hiányos tartalék magyarázati logika	tartalék magyarázat-generáló logikát fejlesztése	Javítva
 
 2.1 Reprodukció és regresszió
 
@@ -56,6 +58,8 @@ BUG-002	Játék játszása -> lépések jelölése oldalt 	A lépések egyértel
 BUG-003	Játék játszása -> lépések jelölése oldalt	A bábuk magyar megnevezése jelenik meg
 BUG-004	Játék játszása -> Királynővel való lépés -> lépések jelölése oldalt	Csak a Királynő megnevezés jelenik meg
 BUG-005	Játék végig játszása -> utolsó lépés megtekintése	Az utolsó lépés megfelelő árnyalatot használ
+BUG-006	Játék végig játszása -> játék elemzése	A sakktábla megjelenik elemzés közben
+BUG-007	Játék végig játszása -> hibás lépésre kattintás	Az elemzés során a magyarázat megfelelő informáltságú
 
 3. Részletes hibajegy
 
@@ -118,3 +122,27 @@ Súly és prioritás	Alacsony
 Gyökér ok	Hibás színbeállítás
 Javítás	A lehetséges lépések jelölésének színe módosítása
 Regresszió	Az utolsó lépés megfelelő árnyalatot használ
+
+Mező	Tartalom
+Azonosító	BUG-006
+Cím	Sakktábla nem jelenik meg elemzés során
+Környezet	Sakk alkalmazás 1.3
+Reprodukció	Játék végig játszása -> játék elemzése
+Elvárt	A sakktábla megjelenik elemzés közben
+Tényleges	A sakktábla nem jelenik meg elemzés közben
+Súly és prioritás	Közepes
+Gyökér ok	Hiányzó sakktábla-komponens
+Javítás	sakktábla-komponenst beépítése az elemzési oldalra
+Regresszió	A sakktábla megjelenik elemzés közben
+
+Mező	Tartalom
+Azonosító	BUG-007
+Cím	Elemzés során magyarázat hiányosság
+Környezet	Sakk alkalmazás 1.3
+Reprodukció	Játék végig játszása -> hibás lépésre kattintás
+Elvárt	Az elemzés során a magyarázat megjelenik megfelelő információval
+Tényleges	Az elemzés során az információ kevés
+Súly és prioritás	Közepes
+Gyökér ok	Hiányos tartalék magyarázati logika
+Javítás	tartalék magyarázat-generáló logikát fejlesztése
+Regresszió	Az elemzés során a magyarázat megfelelő informáltságú
