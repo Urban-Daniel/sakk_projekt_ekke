@@ -1,0 +1,182 @@
+# SAKKALKALMAZÁS
+
+## Bugriport
+
+**A fejlesztés során talált hibajegyek, javítások, regressziós ellenőrzések és ismert korlátozások**
+
+| Kulcs | Érték |
+| --- | --- |
+| Projekt | Sakk alkalmazás |
+| Dokumentum verzió | 1.3 |
+| Készítési dátuma | 2026. november 10. |
+| Felhasználás | AFP projekt dokumentáció |
+
+### A dokumentum célja
+
+A dokumentum célja. A Sakk alkalmazás működésének, felépítésének és ellenőrizhető követelményeinek részletes, beadásra kész leírása.
+
+---
+
+# 1. Alapadatok
+
+## 1.1 Súlyossági skála
+
+| Súlyosság | Jelentés |
+| --- | --- |
+| Kritikus | Az alkalmazás nem használható, adatvesztés vagy biztonsági rés. |
+| Magas | Fő funkció nem működik, nincs kerülőmegoldás. |
+| Közepes | Funkció hibás vagy hiányos, van kerülőmegoldás; vagy jelentős kockázat. |
+| Alacsony | Kozmetikai, szóhasználati vagy karbantartási kérdés. |
+
+## 1.2 Állapotok
+
+| Állapot | Jelentés |
+| --- | --- |
+| Új | Rögzített, még nem elemzett. |
+| Folyamatban | Reprodukált és javítás alatt. |
+| Javítva | Kódmódosítás elkészült. |
+| Ellenőrizve | Regressziós ellenőrzés sikeres. |
+| Korlátozás | Tudatosan nem része a jelenlegi hatókörnek. |
+
+## 1.3 Összesítés
+
+| Kategória | Darab |
+| --- | ---: |
+| Rögzített hibajegy | 7 |
+| Ellenőrizve lezárt | 7 |
+| Nyitott kritikus vagy magas | 0 |
+
+---
+
+# 2. Lezárt hibák
+
+| ID | Súly | Hiba | Gyökér ok | Javítás | Állapot |
+| --- | --- | --- | --- | --- | --- |
+| BUG-001 | Alacsony | A lehetséges lépés zöld színnel jelöli, nem szürkével | Hibás színbeállítás | A lehetséges lépések jelölésének színét zöldről szürkére módosítása | Javítva |
+| BUG-002 | Alacsony | Lépés jelölési egyértelműségének jelölése | Hiányzó UCI–SAN átalakítás | SAN forma átalakítás | Javítva |
+| BUG-003 | Közepes | Bábuk megnevezési jelölés | Helytelen megnevezés | Angol figurajelöléseket magyar megfelelőkre cserélése | Javítva |
+| BUG-004 | Alacsony | Vezér megnevezés | Egységes szóhasználat hiánya | Vezér szó használatának lecserélése | Javítva |
+| BUG-005 | Alacsony | Utolsó lépés szín helytelen | Hibás színbeállítás | A lehetséges lépések jelölésének színe módosítása | Javítva |
+| BUG-006 | Közepes | Sakktábla nem jelenik meg elemzés során | Hiányzó sakktábla-komponens | Sakktábla-komponenst beépítése az elemzési oldalra | Javítva |
+| BUG-007 | Közepes | Elemzés során magyarázat hiányosság | Hiányos tartalék magyarázati logika | Tartalék magyarázat-generáló logikát fejlesztése | Javítva |
+
+## 2.1 Reprodukció és regresszió
+
+| ID | Reprodukció | Regresszió eredmény |
+| --- | --- | --- |
+| BUG-001 | Játék indítása -> Bábura kattintás | Lehetséges lépések zöld színnel jelenik meg |
+| BUG-002 | Játék játszása -> lépések jelölése oldalt | A lépések egyértelmű jelölése |
+| BUG-003 | Játék játszása -> lépések jelölése oldalt | A bábuk magyar megnevezése jelenik meg |
+| BUG-004 | Játék játszása -> Királynővel való lépés -> lépések jelölése oldalt | Csak a Királynő megnevezés jelenik meg |
+| BUG-005 | Játék végig játszása -> utolsó lépés megtekintése | Az utolsó lépés megfelelő árnyalatot használ |
+| BUG-006 | Játék végig játszása -> játék elemzése | A sakktábla megjelenik elemzés közben |
+| BUG-007 | Játék végig játszása -> hibás lépésre kattintás | Az elemzés során a magyarázat megfelelő informáltságú |
+
+---
+
+# 3. Részletes hibajegy
+
+## BUG-001
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-001 |
+| Cím | Lehetséges lépés zöld színnel jelölése |
+| Környezet | Sakk alkalmazás 1.0 |
+| Reprodukció | Játék indítása -> Bábura kattintás |
+| Elvárt | Lehetséges lépések szürke pöttyel jelennek meg |
+| Tényleges | Lehetséges lépések zöld pöttyel jelennek meg |
+| Súly és prioritás | Alacsony |
+| Gyökér ok | Az alapstílus nem lett felülírva |
+| Javítás | styles.css: move-dest, oc.move-dest, selected felülírása szürke színekkel |
+| Regresszió | A lehetséges lépések most már szürke pöttyel jelenik meg |
+
+## BUG-002
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-002 |
+| Cím | Lépés jelölési egyértelműségének jelölése |
+| Környezet | Sakk alkalmazás 1.1 |
+| Reprodukció | Játék játszása -> lépések jelölése oldalt |
+| Elvárt | A lépések egyértelmű jelölése (pl.: e7) |
+| Tényleges | A lépések nem egyértelmű jelölése (pl.: e6e7) |
+| Súly és prioritás | Alacsony |
+| Gyökér ok | Hiányzó UCI–SAN átalakítás |
+| Javítás | SAN forma átalakítás |
+| Regresszió | A lépések egyértelmű jelölése (pl.: e7) |
+
+## BUG-003
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-003 |
+| Cím | Bábuk megnevezési jelölés |
+| Környezet | Sakk alkalmazás 1.1 |
+| Reprodukció | Játék játszása -> lépések jelölése oldalt |
+| Elvárt | A bábuk magyar megnevezése |
+| Tényleges | A bábuk angol megfelelőjük kezdőbetűit használják |
+| Súly és prioritás | Közepes |
+| Gyökér ok | Helytelen megnevezés |
+| Javítás | angol figurajelöléseket magyar megfelelőkre cserélése |
+| Regresszió | A bábuk magyar megnevezése jelenik meg |
+
+## BUG-004
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-004 |
+| Cím | Vezér megnevezés |
+| Környezet | Sakk alkalmazás 1.1 |
+| Reprodukció | Játék játszása -> Királynővel való lépés -> lépések jelölése oldalt |
+| Elvárt | Csak a Királynő megnevezés jelenik meg |
+| Tényleges | A Királynő Vezérként is megjelenik |
+| Súly és prioritás | Alacsony |
+| Gyökér ok | Egységes szóhasználat hiánya |
+| Javítás | Vezér szó használatának lecserélése |
+| Regresszió | Csak a Királynő megnevezés jelenik meg |
+
+## BUG-005
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-005 |
+| Cím | Utolsó lépés szín helytelen |
+| Környezet | Sakk alkalmazás 1.2 |
+| Reprodukció | Játék végig játszása -> utolsó lépés megtekintése |
+| Elvárt | Az utolsó lépés megfelelő árnyalatot használ |
+| Tényleges | Az utolsó lépés hibás árnyalatot használ |
+| Súly és prioritás | Alacsony |
+| Gyökér ok | Hibás színbeállítás |
+| Javítás | A lehetséges lépések jelölésének színe módosítása |
+| Regresszió | Az utolsó lépés megfelelő árnyalatot használ |
+
+## BUG-006
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-006 |
+| Cím | Sakktábla nem jelenik meg elemzés során |
+| Környezet | Sakk alkalmazás 1.3 |
+| Reprodukció | Játék végig játszása -> játék elemzése |
+| Elvárt | A sakktábla megjelenik elemzés közben |
+| Tényleges | A sakktábla nem jelenik meg elemzés közben |
+| Súly és prioritás | Közepes |
+| Gyökér ok | Hiányzó sakktábla-komponens |
+| Javítás | sakktábla-komponenst beépítése az elemzési oldalra |
+| Regresszió | A sakktábla megjelenik elemzés közben |
+
+## BUG-007
+
+| Mező | Tartalom |
+| --- | --- |
+| Azonosító | BUG-007 |
+| Cím | Elemzés során magyarázat hiányosság |
+| Környezet | Sakk alkalmazás 1.3 |
+| Reprodukció | Játék végig játszása -> hibás lépésre kattintás |
+| Elvárt | Az elemzés során a magyarázat megjelenik megfelelő információval |
+| Tényleges | Az elemzés során az információ kevés |
+| Súly és prioritás | Közepes |
+| Gyökér ok | Hiányos tartalék magyarázati logika |
+| Javítás | tartalék magyarázat-generáló logikát fejlesztése |
+| Regresszió | Az elemzés során a magyarázat megfelelő informáltságú |
