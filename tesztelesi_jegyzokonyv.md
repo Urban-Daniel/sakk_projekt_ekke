@@ -240,11 +240,3 @@ A kiadás akkor javasolt, ha az alábbi feltételek mind teljesülnek:
 * A „Miért jobb?” szöveg 4 fél-lépéses főváltozatból számol; a szöveg tartalmát a TC-E-06 és TC-E-07 esettel, valós Stockfish-kimenettel kell ellenőrizni.
 
 ---
-
-## 6. Jóváhagyás
-
-| Szerep | Név | Dátum | Aláírás |
-| --- | --- | --- | --- |
-| Tesztelő (kézi tesztek) | | | |
-| Fejlesztő | | | |
-| Projektgazda / jóváhagyó | | | |
