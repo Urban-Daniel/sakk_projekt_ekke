@@ -58,10 +58,10 @@ A dokumentum a feltöltött projekt átvizsgálása és az öt új fejlesztés b
 
 | Kategória | Összes | Javítva | Nyitott | Lezárva |
 | --- | --- | --- | --- | --- |
-| Hibák és eltérések (BUG) | 9 | 9 | 0 | 0 |
+| Hibák és eltérések (BUG) | 7 | 7 | 0 | 0 |
 | Ellenőrzési kockázatok (KOCKÁZAT) | 4 | 0 | 4 | 0 |
 | Örökölt, dokumentált korlátok (ÖRÖKÖLT) | 5 | 0 | 5 | 0 |
-| **Összesen** | **18** | **9** | **9** | **0** |
+| **Összesen** | **16** | **7** | **9** | **0** |
 
 Súlyosság szerint a hibák (BUG): 0 kritikus, 0 magas, 4 közepes (BUG-002, BUG-006, BUG-007, BUG-008), 5 alacsony. Egyik tétel sem „Lezárva”, mert élő környezetben még nem történt igazolás.
 
