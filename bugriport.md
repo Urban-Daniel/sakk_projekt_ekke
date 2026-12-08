@@ -9,13 +9,13 @@
 | Dokumentum | Bugriport |
 | Verzió | 1.0 |
 | Dátum | 2026. október 28. |
-| Állapot | 9 hiba javítva; 4 ellenőrzési kockázat és 5 örökölt korlát nyitott |
+| Állapot | 7 hiba javítva; 4 ellenőrzési kockázat és 5 örökölt korlát nyitott |
 
 ### Verziótörténet
 
 | Verzió | Dátum | Változás |
 | --- | --- | --- |
-| 1.0 | 2026.10.28. | Első kiadás: BUG-001 … BUG-009 és KOCKÁZAT-01 … KOCKÁZAT-04, valamint a README-ben dokumentált örökölt korlátok. |
+| 1.0 | 2026.10.28. | Első kiadás: BUG-001 … BUG-007 és KOCKÁZAT-01 … KOCKÁZAT-04, valamint a README-ben dokumentált örökölt korlátok. |
 
 ### Tartalomjegyzék
 
