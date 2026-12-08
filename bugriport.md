@@ -78,8 +78,7 @@ Súlyosság szerint a hibák (BUG): 0 kritikus, 0 magas, 4 közepes (BUG-002, BU
 | BUG-005 | A lehetséges lépések jelzése zöld, nem szürke | Alacsony | Frontend / Tábla | Javítva | Követelmény-összevetés |
 | BUG-006 | Az elemzés oldalon nincs sakktábla: a hiba helye nem látható | Közepes | Frontend / Elemzés | Javítva | Követelmény-összevetés |
 | BUG-007 | LLM nélküli tartalék magyarázat nem mondja meg, miért jobb a másik lépés | Közepes | Backend / Elemzés | Javítva | Kód-átvizsgálás |
-| BUG-008 | A SAN-szövegcsere regexe lookbehindet használ: régi Safarin az oldal nem töltődik be | Közepes | Frontend / Kompatibilitás | Javítva | Önellenőrzés a dokumentálás során |
-| BUG-009 | Használaton kívüli CSS-szabály (`.moves`) | Alacsony | Frontend / Stílus | Javítva | Kód-átvizsgálás |
+
 
 ---
 
@@ -221,35 +220,3 @@ Ezek nem az új fejlesztések hibái; a projekt README-je „Ismert korlátok”
 | Kiváltó ok | A tartalék szöveg nem használta a Stockfish főváltozatát. |
 | Javítás | Új `services/explain.py`: tények a főváltozatból (mattok, ütések, anyagmérleg) és determinisztikus magyar szöveg (`why` mező), minden hibás lépéshez. |
 | Igazolás | TC-E-06, TC-E-07, TC-N-07, AT-11 |
-
-### BUG-008 · A SAN-szövegcsere regexe lookbehindet használ: régi Safarin az oldal nem töltődik be
-
-| Mező | Tartalom |
-| --- | --- |
-| Súlyosság | Közepes |
-| Terület | Frontend / Kompatibilitás |
-| Állapot | Javítva |
-| Felfedezés módja | Önellenőrzés a dokumentálás során |
-| Leírás | A `lib.ts` első változata `(?<!\w)` lookbehind kifejezést tartalmazott. A Safari 16.4 előtti verziói ezt nem ismerik; a regex-literál szintaktikai hibát okoz a modul betöltésekor, így az egész alkalmazás nem indul el. |
-| Reprodukálás | 1. Nyisd meg az alkalmazást Safari 16.3 vagy régebbi verzióban. |
-| Elvárt viselkedés | Az alkalmazás betölt. |
-| Tényleges viselkedés | Betöltési hiba (szintaktikai hiba a regex-literálnál). Régi böngészőben nem reprodukáltuk; a hibát a nyelvi támogatás alapján azonosítottuk. |
-| Kiváltó ok | Lookbehind használata egy kliensoldali regexben. |
-| Javítás | A minta előtte álló nem-szó karaktert fog meg (`(^|\W)`), és a cserefüggvény visszaírja. A backend Python-regexe nem érintett. |
-| Igazolás | AT-02 (12/12), AT-04 |
-
-### BUG-009 · Használaton kívüli CSS-szabály (`.moves`)
-
-| Mező | Tartalom |
-| --- | --- |
-| Súlyosság | Alacsony |
-| Terület | Frontend / Stílus |
-| Állapot | Javítva |
-| Felfedezés módja | Kód-átvizsgálás |
-| Leírás | Az új lépéslista a régi kétoszlopos `.moves` szabályt feleslegessé tette. |
-| Reprodukálás | – |
-| Elvárt viselkedés | Nincs halott stíluskód. |
-| Tényleges viselkedés | A szabály benne maradt a `styles.css`-ben. |
-| Kiváltó ok | A lista átalakítása után nem takarítottuk ki. |
-| Javítás | A szabály törölve. |
-| Igazolás | Kódáttekintés |
